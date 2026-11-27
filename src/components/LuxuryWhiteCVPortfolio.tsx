@@ -708,7 +708,7 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
   return (
     <div
       onClickCapture={() => onRegisterClick()}
-      className="min-h-screen bg-white text-[#0f172a] font-sans-clean antialiased selection:bg-[#be123c]/15 selection:text-[#0f172a] relative overflow-x-hidden"
+      className="min-h-screen w-full max-w-full bg-white text-[#0f172a] font-sans-clean antialiased selection:bg-[#be123c]/15 selection:text-[#0f172a] relative overflow-x-clip"
     >
       {/* Subtle Top Scroll Progress Hairline */}
       <div className="fixed top-0 left-0 right-0 h-[2px] z-50 bg-slate-100 pointer-events-none">
@@ -720,26 +720,26 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
 
       {/* 3-ZONE LUXURY EDITORIAL TOP BAR — LOGO TOP LEFT, NAVIGATION & ACTION TOP RIGHT */}
       <header className="sticky top-0 z-40 bg-white/94 backdrop-blur-xl border-b border-slate-200/80">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 h-20 flex items-center justify-between gap-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 h-16 sm:h-20 flex items-center justify-between gap-3 sm:gap-8">
           {/* Zone 1 (Top Left): Brand Logo + Wordmark */}
           <button
             type="button"
             onClick={() => window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' })}
-            className="group flex items-center gap-3.5 text-left whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#0284c7]"
+            className="group flex items-center gap-2.5 sm:gap-3.5 text-left whitespace-nowrap shrink-0 min-w-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#0284c7]"
           >
             <img
               src="./image.png?v=3"
               alt="Jonathan Coke Monogram"
-              className="w-7 h-9 object-contain transition-all duration-500 grayscale group-hover:grayscale-0"
+              className="w-6 h-8 sm:w-7 sm:h-9 object-contain transition-all duration-500 grayscale group-hover:grayscale-0 shrink-0"
               referrerPolicy="no-referrer"
             />
-            <span className="text-lg sm:text-xl font-extrabold tracking-tight text-[#0f172a] whitespace-nowrap shrink-0">
+            <span className="text-base sm:text-xl font-extrabold tracking-tight text-[#0f172a] whitespace-nowrap shrink-0">
               Jonathan Coke
             </span>
           </button>
 
           {/* Top Right Cluster: Zone 2 (Nav Links) + Zone 3 (Primary CTA) */}
-          <div className="flex items-center gap-8 ml-auto shrink-0">
+          <div className="flex items-center gap-4 sm:gap-8 ml-auto shrink-0">
             <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600">
               <button
                 type="button"
@@ -774,7 +774,7 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
             <a
               href="./assets/aistudio/JONNY_COKE_-_CV_ec387706.pdf"
               download="JONNY_COKE_CV.pdf"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#0f172a] hover:bg-[#be123c] text-white text-xs font-semibold tracking-wide transition-colors duration-300 whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1.5 sm:gap-2 px-3.5 py-2 sm:px-5 sm:py-2.5 rounded-lg bg-[#0f172a] hover:bg-[#be123c] text-white text-xs font-semibold tracking-wide transition-colors duration-300 whitespace-nowrap shrink-0"
             >
               <Download className="w-3.5 h-3.5" />
               <span>Download CV</span>
@@ -783,15 +783,49 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
         </div>
       </header>
 
-      <main>
+      <main className="w-full max-w-full">
+        {/* Compact Mobile Quick-Navigation Row */}
+        <nav
+          aria-label="Mobile sections"
+          className="md:hidden border-b border-slate-100 bg-white px-4 py-2.5 flex items-center justify-between gap-2 text-xs font-medium text-slate-600 overflow-x-auto"
+        >
+          <button
+            type="button"
+            onClick={() => scrollToSection('cv-selected-works')}
+            className="py-1 px-1.5 whitespace-nowrap shrink-0 hover:text-[#be123c]"
+          >
+            Works
+          </button>
+          <button
+            type="button"
+            onClick={() => scrollToSection('cv-heart-neuro')}
+            className="py-1 px-1.5 whitespace-nowrap shrink-0 hover:text-[#be123c]"
+          >
+            Heart Neuro
+          </button>
+          <button
+            type="button"
+            onClick={() => scrollToSection('cv-dossier')}
+            className="py-1 px-1.5 whitespace-nowrap shrink-0 hover:text-[#0284c7]"
+          >
+            CV Dossier
+          </button>
+          <button
+            type="button"
+            onClick={() => scrollToSection('cv-capabilities')}
+            className="py-1 px-1.5 whitespace-nowrap shrink-0 hover:text-[#0284c7]"
+          >
+            Credentials
+          </button>
+        </nav>
         {/* SECTION 1A: 4K CINEMATIC HERO IMAGE AT THE VERY TOP OF THE CONTENT */}
         <section
           onMouseEnter={() => setHeroMotionHovered(true)}
           onMouseLeave={() => setHeroMotionHovered(false)}
-          className="bg-white pt-6 sm:pt-10 pb-10 sm:pb-14"
+          className="bg-white pt-4 sm:pt-8 lg:pt-10 pb-8 sm:pb-12 lg:pb-14 w-full"
         >
-          <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
-            <div className="group/hero relative rounded-2xl overflow-hidden border border-slate-200 bg-slate-900 aspect-[16/10] sm:aspect-[16/9] lg:aspect-[21/9] min-h-[380px] sm:min-h-[460px] lg:min-h-[540px] flex flex-col justify-end">
+          <div className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12">
+            <div className="group/hero relative w-full rounded-xl sm:rounded-2xl overflow-hidden border border-slate-200 bg-slate-900 min-h-[420px] sm:min-h-[480px] lg:min-h-[540px] flex flex-col justify-between">
               {/* 4K Cinematic Studio Exhibition Hero Photography — Monochrome Slate at Rest -> Full Studio Colour on Hover */}
               <img
                 src={heroAtelierImg}
@@ -808,6 +842,7 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
               <svg
                 viewBox="0 0 1300 600"
                 fill="none"
+                preserveAspectRatio="xMidYMid slice"
                 className={`absolute inset-0 w-full h-full pointer-events-none select-none transition-opacity duration-700 ${
                   chromaUnlockedAll || heroMotionHovered ? 'opacity-45' : 'opacity-25'
                 }`}
@@ -824,33 +859,33 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
               </svg>
 
               {/* Measured Scrim for WCAG AA/AAA Contrast Across All Luminance Frames */}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/10 pointer-events-none" />
-              <div className="absolute inset-0 bg-gradient-to-r from-black/65 via-black/20 to-transparent pointer-events-none" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/88 via-black/45 to-black/25 pointer-events-none" />
+              <div className="hidden sm:block absolute inset-0 bg-gradient-to-r from-black/65 via-black/20 to-transparent pointer-events-none" />
 
-              {/* Top Editorial Line inside 4K Frame */}
-              <div className="absolute top-5 left-6 right-6 sm:top-7 sm:left-10 sm:right-10 flex items-center justify-between gap-4 text-xs text-white/90">
-                <span className="font-medium tracking-[0.16em] uppercase">
-                  London Atelier · Senior Graphic &amp; Digital Design
+              {/* Top Editorial Bar inside 4K Frame (Flex flow prevents overlap on mobile) */}
+              <div className="relative z-10 p-4 sm:px-8 sm:pt-7 lg:px-12 lg:pt-8 flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs text-white/90">
+                <span className="font-medium tracking-[0.1em] sm:tracking-[0.16em] uppercase">
+                  London Atelier · Senior Design
                 </span>
                 <button
                   type="button"
                   onClick={() => setChromaUnlockedAll(prev => !prev)}
-                  className="inline-flex items-center gap-1.5 font-semibold text-white/90 hover:text-white transition-colors cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 font-semibold text-white/95 hover:text-white transition-colors cursor-pointer whitespace-nowrap"
                 >
                   <Palette className="w-3.5 h-3.5" />
-                  <span>{chromaUnlockedAll ? 'Greyscale View' : 'Reveal All Colour'}</span>
+                  <span>{chromaUnlockedAll ? 'Greyscale' : 'Reveal Colour'}</span>
                 </button>
               </div>
 
               {/* Bottom Typographic Focal Anchor inside 4K Hero */}
-              <div className="relative z-10 p-6 sm:p-10 lg:p-12 flex flex-col lg:flex-row lg:items-end justify-between gap-8">
-                <div className="max-w-3xl space-y-4">
+              <div className="relative z-10 p-5 sm:p-8 lg:p-12 pt-16 sm:pt-20 flex flex-col lg:flex-row lg:items-end justify-between gap-6 sm:gap-8">
+                <div className="max-w-3xl space-y-3 sm:space-y-4 min-w-0">
                   <p className="text-xs sm:text-sm font-medium text-slate-200 tracking-wide">
-                    2x PPA Awards Finalist · Commonwealth Secretariat · Transport for London · Heart Neuro
+                    2x PPA Awards Finalist · Commonwealth · TfL · Heart Neuro
                   </p>
                   <h1
                     style={{ textWrap: 'balance' }}
-                    className="text-3xl sm:text-5xl lg:text-[4rem] font-extrabold tracking-[-0.035em] text-white leading-[1.02]"
+                    className="text-[1.85rem] sm:text-5xl lg:text-[4rem] font-extrabold tracking-[-0.03em] text-white leading-[1.06]"
                   >
                     Visual Systems,{' '}
                     <span className="font-editorial italic font-semibold text-slate-200">
@@ -858,18 +893,18 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
                     </span>{' '}
                     &amp; Accessible Design.
                   </h1>
-                  <p className="text-sm sm:text-base text-slate-200/95 leading-relaxed max-w-2xl font-normal">
+                  <p className="text-xs sm:text-base text-slate-200/95 leading-relaxed max-w-2xl font-normal">
                     Twenty-five years of editorial art direction, WCAG-engineered digital publishing, 3D motion,
                     and the UK membership sector’s first Augmented Reality magazine.
                   </p>
                 </div>
 
                 {/* Single Primary Focal CTA + Secondary Exhibition Action */}
-                <div className="flex flex-wrap items-center gap-3 shrink-0">
+                <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3 shrink-0 w-full sm:w-auto">
                   <button
                     type="button"
                     onClick={() => scrollToSection('cv-selected-works')}
-                    className="px-6 py-3.5 rounded-xl bg-white hover:bg-[#be123c] text-[#0f172a] hover:text-white text-sm font-semibold inline-flex items-center gap-2 transition-colors duration-300 cursor-pointer whitespace-nowrap"
+                    className="w-full sm:w-auto px-5 sm:px-6 py-3 sm:py-3.5 rounded-xl bg-white hover:bg-[#be123c] text-[#0f172a] hover:text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors duration-300 cursor-pointer whitespace-nowrap"
                   >
                     <span>Explore Selected Work</span>
                     <ArrowUpRight className="w-4 h-4" />
@@ -877,7 +912,7 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
                   <button
                     type="button"
                     onClick={() => handleOpenStudy(FEATURED_CASE_STUDIES[0])}
-                    className="px-5 py-3.5 rounded-xl bg-black/45 hover:bg-black/75 border border-white/30 text-white text-sm font-medium inline-flex items-center gap-2 backdrop-blur-md transition-colors cursor-pointer whitespace-nowrap"
+                    className="w-full sm:w-auto px-5 py-3 sm:py-3.5 rounded-xl bg-black/50 hover:bg-black/75 border border-white/30 text-white text-xs sm:text-sm font-medium inline-flex items-center justify-center gap-2 backdrop-blur-md transition-colors cursor-pointer whitespace-nowrap"
                   >
                     <Play className="w-3.5 h-3.5 fill-current" />
                     <span>AR Showreel</span>
@@ -912,15 +947,15 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
             <div className="absolute inset-0 bg-gradient-to-b from-white via-transparent to-white" />
           </div>
 
-          <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-12 sm:py-16">
-            <div className="grid grid-cols-1 lg:grid-cols-13 gap-10 lg:gap-12 items-stretch">
+          <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 py-10 sm:py-16">
+            <div className="grid grid-cols-1 lg:grid-cols-13 gap-8 lg:gap-12 items-stretch">
               {/* Fibonacci 8 Columns: Exact CV Page 1 Profile Family Block */}
-              <div className="lg:col-span-8 flex flex-col justify-between space-y-8">
-                <div className="space-y-6">
+              <div className="lg:col-span-8 min-w-0 flex flex-col justify-between space-y-6 sm:space-y-8">
+                <div className="space-y-5 sm:space-y-6">
                   {/* Editorial Profile Bar matching CV Page 1 */}
-                  <div className="flex flex-col sm:flex-row sm:items-center gap-5">
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5">
                     <div
-                      className={`w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden border transition-all duration-700 shrink-0 ${
+                      className={`w-16 h-16 sm:w-24 sm:h-24 rounded-full overflow-hidden border transition-all duration-700 shrink-0 ${
                         chromaUnlockedAll || heroMotionHovered
                           ? 'border-rose-300 bg-[#be123c] grayscale-0 scale-[1.03]'
                           : 'border-slate-300 bg-slate-200 grayscale'
@@ -934,7 +969,7 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
                       />
                     </div>
 
-                    <div className="space-y-1.5">
+                    <div className="space-y-1.5 min-w-0">
                       <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0f172a]">
                         Jonathan Coke
                       </h2>
@@ -945,10 +980,10 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
                       >
                         Senior Graphic &amp; Digital Designer | Accessibility &amp; Motion Specialist
                       </p>
-                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm text-slate-600">
+                      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs sm:text-sm text-slate-600">
                         <span className="inline-flex items-center gap-1.5">
-                          <MapPin className="w-3.5 h-3.5 text-slate-400" />
-                          Wembley, London, United Kingdom
+                          <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                          Wembley, London, UK
                         </span>
                         <span aria-hidden="true" className="text-slate-300">·</span>
                         <a
@@ -988,11 +1023,11 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
                 </div>
 
                 {/* Clickable Recruiter Action & Direct Copy Row */}
-                <div className="flex flex-wrap items-center gap-3 pt-1">
+                <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-1">
                   <button
                     type="button"
                     onClick={() => scrollToSection('cv-dossier')}
-                    className="px-5 py-3 rounded-xl border border-slate-200 bg-white hover:border-[#0284c7] text-[#0f172a] text-xs sm:text-sm font-semibold inline-flex items-center gap-2 transition-colors duration-200 cursor-pointer"
+                    className="px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl border border-slate-200 bg-white hover:border-[#0284c7] text-[#0f172a] text-xs sm:text-sm font-semibold inline-flex items-center gap-2 transition-colors duration-200 cursor-pointer"
                   >
                     <FileText className="w-4 h-4 text-slate-500" />
                     <span>Jump to Interactive CV</span>
@@ -1001,7 +1036,7 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
                   <button
                     type="button"
                     onClick={() => handleCopy('email', 'info@jonnycoke.com')}
-                    className="px-4 py-3 rounded-xl border border-slate-200 bg-[#F8FAFC] hover:bg-white hover:border-slate-400 text-slate-700 text-xs font-medium inline-flex items-center gap-2 transition-colors cursor-pointer"
+                    className="px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl border border-slate-200 bg-[#F8FAFC] hover:bg-white hover:border-slate-400 text-slate-700 text-xs font-medium inline-flex items-center gap-2 transition-colors cursor-pointer"
                   >
                     {copiedField === 'email' ? (
                       <Check className="w-3.5 h-3.5 text-emerald-600" />
@@ -1015,7 +1050,7 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
                   <button
                     type="button"
                     onClick={() => handleCopy('phone', '07886 006469')}
-                    className="px-4 py-3 rounded-xl border border-slate-200 bg-[#F8FAFC] hover:bg-white hover:border-slate-400 text-slate-700 text-xs font-medium inline-flex items-center gap-2 transition-colors cursor-pointer tabular-nums"
+                    className="px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl border border-slate-200 bg-[#F8FAFC] hover:bg-white hover:border-slate-400 text-slate-700 text-xs font-medium inline-flex items-center gap-2 transition-colors cursor-pointer tabular-nums"
                   >
                     {copiedField === 'phone' ? (
                       <Check className="w-3.5 h-3.5 text-emerald-600" />
@@ -1028,9 +1063,9 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
               </div>
 
               {/* Fibonacci 5 Columns: Signature Animated Motion Reel & CV Page 1 AR QR Plate */}
-              <div className="lg:col-span-5 flex">
-                <div className="group/stage w-full rounded-2xl border border-slate-200 bg-[#F6F7F9] hover:bg-white transition-colors duration-500 p-5 sm:p-6 flex flex-col justify-between gap-4">
-                  <div className="flex items-center justify-between gap-2">
+              <div className="lg:col-span-5 min-w-0 flex">
+                <div className="group/stage w-full min-w-0 rounded-2xl border border-slate-200 bg-[#F6F7F9] hover:bg-white transition-colors duration-500 p-4 sm:p-6 flex flex-col justify-between gap-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-[11px] font-mono text-slate-500 tabular-nums">
                       φ 1 : 1.618 · Monogram &amp; AR
                     </span>
@@ -1065,7 +1100,7 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
                     <button
                       type="button"
                       onClick={() => handleOpenStudy(FEATURED_CASE_STUDIES[0])}
-                      className="relative flex-1 min-h-[210px] rounded-xl overflow-hidden border border-slate-200 bg-white text-left cursor-pointer group/video focus-visible:outline-2 focus-visible:outline-[#0284c7]"
+                      className="relative w-full min-w-0 h-[210px] sm:h-[240px] lg:h-auto lg:flex-1 rounded-xl overflow-hidden border border-slate-200 bg-white text-left cursor-pointer group/video focus-visible:outline-2 focus-visible:outline-[#0284c7]"
                     >
                       <video
                         src="./assets/aistudio/background-loop_61a5c01d.mp4"
@@ -1073,17 +1108,17 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
                         loop
                         muted
                         playsInline
-                        className={`w-full h-full object-cover transition-all duration-700 ease-out group-hover/video:scale-[1.03] ${
+                        className={`absolute inset-0 w-full h-full object-cover transition-all duration-700 ease-out group-hover/video:scale-[1.03] ${
                           chromaUnlockedAll ? 'grayscale-0' : 'grayscale group-hover/stage:grayscale-0 group-hover/video:grayscale-0'
                         }`}
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent opacity-80 group-hover/video:opacity-90 transition-opacity" />
                       <div className="absolute bottom-3.5 left-4 right-4 flex items-end justify-between gap-3 text-white">
-                        <div>
-                          <div className="text-[11px] font-medium text-slate-200">
+                        <div className="min-w-0">
+                          <div className="text-[11px] font-medium text-slate-200 truncate">
                             Monogram Animation · Hover for Colour
                           </div>
-                          <div className="text-sm font-semibold mt-0.5">
+                          <div className="text-sm font-semibold mt-0.5 truncate">
                             Watch Sector-First AR Magazine
                           </div>
                         </div>
@@ -1093,7 +1128,7 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
                       </div>
                     </button>
                   ) : (
-                    <div className="flex-1 min-h-[210px] rounded-xl border border-slate-200 bg-white p-5 flex flex-col items-center justify-center text-center">
+                    <div className="w-full min-w-0 min-h-[210px] lg:flex-1 rounded-xl border border-slate-200 bg-white p-5 flex flex-col items-center justify-center text-center">
                       <div className="p-2.5 rounded-xl border border-slate-200 bg-[#FAFAFB] mb-3">
                         {qrCodeUrl ? (
                           <img
@@ -1118,7 +1153,7 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
             </div>
 
             {/* FULL-WIDTH 4-COLUMN FIBONACCI IMPACT STRIP MATCHING CV PAGE 1 */}
-            <div className="mt-12 grid grid-cols-2 lg:grid-cols-4 border border-slate-200 rounded-2xl bg-[#F6F7F9] divide-y lg:divide-y-0 lg:divide-x divide-slate-200 overflow-hidden">
+            <div className="mt-10 sm:mt-12 grid grid-cols-2 lg:grid-cols-4 border border-slate-200 rounded-2xl bg-[#F6F7F9] divide-y lg:divide-y-0 lg:divide-x divide-slate-200 overflow-hidden">
               {[
                 { value: '25+ YRS', label: 'Graphic & Digital Design', accent: 'group-hover:text-[#0f172a]' },
                 { value: '2x Finalist', label: 'PPA Magazine Awards', accent: 'group-hover:text-[#be123c]' },
@@ -1127,16 +1162,16 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
               ].map((stat, i) => (
                 <div
                   key={stat.label}
-                  className={`group p-6 sm:p-7 transition-colors duration-300 hover:bg-white ${
+                  className={`group p-4 sm:p-7 min-w-0 transition-colors duration-300 hover:bg-white ${
                     i % 2 === 1 ? 'border-l border-slate-200 lg:border-l' : ''
                   }`}
                 >
                   <div
-                    className={`text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0f172a] tabular-nums transition-colors duration-300 ${stat.accent}`}
+                    className={`text-xl sm:text-3xl font-extrabold tracking-tight text-[#0f172a] tabular-nums transition-colors duration-300 ${stat.accent}`}
                   >
                     {stat.value}
                   </div>
-                  <div className="text-xs sm:text-sm text-slate-500 mt-1.5">{stat.label}</div>
+                  <div className="text-xs sm:text-sm text-slate-500 mt-1">{stat.label}</div>
                 </div>
               ))}
             </div>
@@ -1168,16 +1203,16 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
         </div>
 
         {/* SECTION 2: FIBONACCI VISUAL EXHIBITION — MONOCHROME GREY BECOMING VIVID COLOUR */}
-        <section id="cv-selected-works" className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-24 sm:py-32 border-b border-slate-200 scroll-mt-20">
+        <section id="cv-selected-works" className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 py-16 sm:py-24 lg:py-32 border-b border-slate-200 scroll-mt-20">
           <RevealBlock reducedMotion={reducedMotion}>
-            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-14">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-10 sm:mb-14">
               <div className="space-y-3 max-w-2xl">
                 <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">
                   Fibonacci Portfolio Exhibition · 01 — 09
                 </p>
                 <h2
                   style={{ textWrap: 'balance' }}
-                  className="text-3xl sm:text-5xl font-extrabold tracking-[-0.03em] text-[#0f172a]"
+                  className="text-2xl sm:text-5xl font-extrabold tracking-[-0.03em] text-[#0f172a]"
                 >
                   Groundbreaking &amp; Award-Nominated{' '}
                   <span className="font-editorial italic font-semibold text-slate-600">
@@ -1191,8 +1226,8 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
               </div>
 
               {/* Filter Tabs + Monochrome/Chroma Toggle */}
-              <div className="flex flex-wrap items-center gap-3 self-start lg:self-auto">
-                <div className="flex flex-wrap items-center gap-1 p-1 bg-[#F4F5F7] rounded-xl border border-slate-200">
+              <div className="flex flex-wrap items-center gap-3 self-start lg:self-auto max-w-full">
+                <div className="flex flex-wrap items-center gap-1 p-1 bg-[#F4F5F7] rounded-xl border border-slate-200 max-w-full">
                   {[
                     { id: 'all', label: 'All Works (9)' },
                     { id: 'product_ar', label: 'AR & Product' },
@@ -1204,7 +1239,7 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
                       key={tab.id}
                       type="button"
                       onClick={() => setActiveWorkFilter(tab.id as typeof activeWorkFilter)}
-                      className={`px-3.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                      className={`px-3 sm:px-3.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
                         activeWorkFilter === tab.id
                           ? 'bg-white text-[#0f172a] shadow-xs'
                           : 'text-slate-600 hover:text-[#0f172a]'
@@ -1242,7 +1277,7 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
                   key={study.id}
                   delayMs={(idx % 3) * 60}
                   reducedMotion={reducedMotion}
-                  className={spanClass}
+                  className={`${spanClass} min-w-0`}
                 >
                   <article
                     onClick={() => handleOpenStudy(study)}
@@ -1387,10 +1422,10 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
         </section>
 
         {/* SECTION 3: HEART NEURO — GREY-TO-CRIMSON PRODUCT ARCHITECTURE PANEL */}
-        <section id="cv-heart-neuro" className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-24 sm:py-32 border-b border-slate-200 scroll-mt-20">
+        <section id="cv-heart-neuro" className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 py-16 sm:py-24 lg:py-32 border-b border-slate-200 scroll-mt-20">
           <RevealBlock reducedMotion={reducedMotion}>
             <div
-              className={`group/hn rounded-2xl border p-6 sm:p-10 lg:p-12 space-y-10 transition-all duration-700 ${
+              className={`group/hn rounded-2xl border p-5 sm:p-10 lg:p-12 space-y-8 sm:space-y-10 transition-all duration-700 ${
                 chromaUnlockedAll
                   ? 'border-rose-200 bg-[#FFF9FA]'
                   : 'border-slate-200 bg-[#F6F7F9] hover:border-rose-200 hover:bg-[#FFF9FA]'
@@ -1434,7 +1469,7 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
 
               {/* Fibonacci 5 : 8 Split: Architectural Comparison & Visual UI Preview */}
               <div className="grid grid-cols-1 lg:grid-cols-13 gap-6 items-stretch">
-                <div className="lg:col-span-5 rounded-xl bg-white border border-slate-200 p-6 flex flex-col justify-between space-y-5">
+                <div className="lg:col-span-5 min-w-0 rounded-xl bg-white border border-slate-200 p-5 sm:p-6 flex flex-col justify-between space-y-5">
                   <div className="space-y-3">
                     <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
                       Industry Problem vs. Engineered Solution
@@ -1482,7 +1517,7 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
                 </div>
 
                 {/* Fibonacci 8 Columns: Interactive 8-Vector Grid mirroring CV Page 1 */}
-                <div className="lg:col-span-8 flex flex-col justify-between space-y-4">
+                <div className="lg:col-span-8 min-w-0 flex flex-col justify-between space-y-4">
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                     {HEART_NEURO_VECTORS.map((vec, i) => {
                       const isSelected = selectedVectorIdx === i;
@@ -1528,11 +1563,11 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
         </section>
 
         {/* SECTION 4: UNIFIED CURRICULUM VITAE EXTENSION (EXACT BRAND FAMILY) */}
-        <section id="cv-dossier" className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-24 sm:py-32 border-b border-slate-200 scroll-mt-20 space-y-20">
+        <section id="cv-dossier" className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 py-16 sm:py-24 lg:py-32 border-b border-slate-200 scroll-mt-20 space-y-14 sm:space-y-20">
           {/* CV Masthead Strip matching PDF Page 1 */}
           <RevealBlock reducedMotion={reducedMotion}>
-            <div className="grid grid-cols-1 lg:grid-cols-13 gap-10 items-start">
-              <div className="lg:col-span-5 space-y-4">
+            <div className="grid grid-cols-1 lg:grid-cols-13 gap-8 lg:gap-10 items-start">
+              <div className="lg:col-span-5 min-w-0 space-y-4">
                 <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">
                   Curriculum Vitae · Integrated Dossier
                 </p>
@@ -1568,7 +1603,7 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
               </div>
 
               {/* Key Career Achievements in Fibonacci 8 Columns */}
-              <div className="lg:col-span-8 rounded-2xl border border-slate-200 bg-[#F6F7F9] p-6 sm:p-8 space-y-4">
+              <div className="lg:col-span-8 min-w-0 rounded-2xl border border-slate-200 bg-[#F6F7F9] p-5 sm:p-8 space-y-4">
                 <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
                   Key Career Achievements
                 </div>
@@ -1678,7 +1713,7 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
         </section>
 
         {/* SECTION 5: CORE CAPABILITIES, SOFTWARE & PPA CREDENTIALS */}
-        <section id="cv-capabilities" className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-24 sm:py-32 scroll-mt-20 space-y-14">
+        <section id="cv-capabilities" className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 py-16 sm:py-24 lg:py-32 scroll-mt-20 space-y-12 sm:space-y-14">
           <RevealBlock reducedMotion={reducedMotion}>
             <div className="space-y-10">
               <div>

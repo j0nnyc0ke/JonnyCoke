@@ -33,15 +33,22 @@ import { soundEngine } from '../game/audio';
 import { jigsawVoiceEngine } from '../game/jigsawVoiceEngine';
 import { AUTHENTIC_JONNYCOKE_IMAGES, AuthenticSubpageImage } from '../data/portfolioData';
 import { ReelToReelDeck } from './ReelToReelDeck';
+import {
+  JigsawAmbientOverlay,
+  JigsawPieceSvg,
+  JigsawSpiralSvg,
+} from './JigsawAmbientElements';
 
 interface RecruiterIntroGatekeeperProps {
   onComplete: () => void;
   onDismissWithoutPassing?: () => void;
+  reducedMotion?: boolean;
 }
 
 export const RecruiterIntroGatekeeper: React.FC<RecruiterIntroGatekeeperProps> = ({
   onComplete,
   onDismissWithoutPassing,
+  reducedMotion = false,
 }) => {
   // Audio tape state
   const [tapePlaying, setTapePlaying] = useState(true);
@@ -77,6 +84,29 @@ export const RecruiterIntroGatekeeper: React.FC<RecruiterIntroGatekeeperProps> =
   const [moonlightVolume, setMoonlightVolume] = useState<number>(0.28); // Steady balanced background level
   const [moonlightEnabled, setMoonlightEnabled] = useState<boolean>(true);
   const [musicIsPlaying, setMusicIsPlaying] = useState<boolean>(false);
+
+  // Jigsaw Protocol Interaction Physics ("Extremely Petty" dynamic drift & rotation)
+  const [isModalInteracting, setIsModalInteracting] = useState<boolean>(false);
+  const interactionEnergyRef = useRef<number>(0);
+  const pointerOffsetRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
+  const scrollProgressRef = useRef<number>(0);
+  const interactionDecayTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const registerModalInteraction = (boost = 0.85, clientX?: number, clientY?: number) => {
+    interactionEnergyRef.current = Math.min(1.35, Math.max(interactionEnergyRef.current, boost));
+    if (typeof window !== 'undefined' && clientX !== undefined && clientY !== undefined) {
+      const nx = (clientX / Math.max(1, window.innerWidth)) * 2 - 1;
+      const ny = (clientY / Math.max(1, window.innerHeight)) * 2 - 1;
+      pointerOffsetRef.current = { x: nx, y: ny };
+    }
+    setIsModalInteracting(true);
+    if (interactionDecayTimerRef.current) {
+      clearTimeout(interactionDecayTimerRef.current);
+    }
+    interactionDecayTimerRef.current = setTimeout(() => {
+      setIsModalInteracting(false);
+    }, 3800);
+  };
 
   // Detect mobile device
   useEffect(() => {
@@ -624,10 +654,19 @@ export const RecruiterIntroGatekeeper: React.FC<RecruiterIntroGatekeeperProps> =
     window.addEventListener('touchend', handleInitialUserGesture, { once: true, passive: true });
     window.addEventListener('click', handleInitialUserGesture, { once: true });
 
+    const handleKeyInteraction = () => {
+      registerModalInteraction(0.95);
+    };
+    window.addEventListener('keydown', handleKeyInteraction);
+
     return () => {
       stopVoice();
       stopMoonlightSonata();
       cleanupGestureListeners();
+      window.removeEventListener('keydown', handleKeyInteraction);
+      if (interactionDecayTimerRef.current) {
+        clearTimeout(interactionDecayTimerRef.current);
+      }
     };
   }, []);
 
@@ -653,6 +692,7 @@ export const RecruiterIntroGatekeeper: React.FC<RecruiterIntroGatekeeperProps> =
   }, [allTrialsPassed, atsPassed, clearanceGranted]);
 
   const handleToggleTape = async () => {
+    registerModalInteraction(1.1);
     if (!tapePlaying) {
       soundEngine.unmute();
       soundEngine.resumeContext();
@@ -679,6 +719,7 @@ export const RecruiterIntroGatekeeper: React.FC<RecruiterIntroGatekeeperProps> =
   };
 
   const handleReplayCurrentLine = async () => {
+    registerModalInteraction(1.1);
     soundEngine.unmute();
     soundEngine.resumeContext();
     await jigsawVoiceEngine.unlock();
@@ -691,6 +732,7 @@ export const RecruiterIntroGatekeeper: React.FC<RecruiterIntroGatekeeperProps> =
   };
 
   const handleSelectLine = async (index: number) => {
+    registerModalInteraction(1.1);
     soundEngine.unmute();
     soundEngine.resumeContext();
     await jigsawVoiceEngine.unlock();
@@ -730,6 +772,7 @@ export const RecruiterIntroGatekeeper: React.FC<RecruiterIntroGatekeeperProps> =
 
   // Trial 1: Kerning slider change
   const handleKerningChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    registerModalInteraction(1.1);
     const val = parseInt(e.target.value, 10);
     setKerningValue(val);
     if (Math.abs(val) <= 2 && !kerningPassed) {
@@ -740,6 +783,7 @@ export const RecruiterIntroGatekeeper: React.FC<RecruiterIntroGatekeeperProps> =
 
   // Trial 2: WCAG Contrast Swatch choice
   const handleSelectContrast = (key: string) => {
+    registerModalInteraction(1.2);
     setSelectedContrastKey(key);
     if (key === 'safe_gold') {
       soundEngine.playSawClank();
@@ -758,6 +802,7 @@ export const RecruiterIntroGatekeeper: React.FC<RecruiterIntroGatekeeperProps> =
 
   // Trial 3: Artifact selection (The BDA Dietetics Today AR Cover is the correct answer!)
   const handleSelectArtifact = (artifact: AuthenticSubpageImage) => {
+    registerModalInteraction(1.2);
     setSelectedArtifactId(artifact.id);
     if (artifact.id === 'dt-ar-cover') {
       soundEngine.playSawVictory();
@@ -774,6 +819,7 @@ export const RecruiterIntroGatekeeper: React.FC<RecruiterIntroGatekeeperProps> =
 
   // Trial 4: Puncture Recruiter & Client Spec-Work Canister
   const handlePunctureCanister = (canister: ToxicCanister) => {
+    registerModalInteraction(1.3);
     if (!puncturedCanisters.includes(canister.id)) {
       soundEngine.playHit();
       setPuncturedCanisters(prev => [...prev, canister.id]);
@@ -787,6 +833,7 @@ export const RecruiterIntroGatekeeper: React.FC<RecruiterIntroGatekeeperProps> =
 
   // Option 2: Formal Recruiter & Client Confession (Instantly punctures all toxic canisters)
   const handleConfessAll = () => {
+    registerModalInteraction(1.35);
     soundEngine.playSawVictory();
     setPuncturedCanisters(TOXIC_CANISTERS.map(c => c.id));
     setLastPuncturedRetort({
@@ -810,8 +857,25 @@ export const RecruiterIntroGatekeeper: React.FC<RecruiterIntroGatekeeperProps> =
     return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
   };
 
+  const jigsawMotionPaused = reducedMotion || !isModalInteracting;
+
   return (
-    <div className="fixed inset-0 z-50 flex justify-center items-start sm:items-center bg-black/15 text-slate-100 overflow-y-auto selection:bg-[#dfb15b] selection:text-[#080d1a] p-2.5 sm:p-6 lg:p-8">
+    <div
+      onPointerMove={e => registerModalInteraction(0.75, e.clientX, e.clientY)}
+      onPointerDown={e => registerModalInteraction(1.15, e.clientX, e.clientY)}
+      onTouchMove={e => {
+        const touch = e.touches[0];
+        registerModalInteraction(0.95, touch?.clientX, touch?.clientY);
+      }}
+      onWheel={() => registerModalInteraction(0.9)}
+      onScroll={e => {
+        const el = e.currentTarget;
+        const max = Math.max(1, el.scrollHeight - el.clientHeight);
+        scrollProgressRef.current = el.scrollTop / max;
+        registerModalInteraction(0.95);
+      }}
+      className="fixed inset-0 z-50 flex justify-center items-start sm:items-center bg-black/15 text-slate-100 overflow-y-auto selection:bg-[#dfb15b] selection:text-[#080d1a] p-2.5 sm:p-6 lg:p-8"
+    >
       {/* Background Animated Logo Loop Video (1080p Loop Embedded Behind the Chamber) */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
         <video
@@ -826,6 +890,14 @@ export const RecruiterIntroGatekeeper: React.FC<RecruiterIntroGatekeeperProps> =
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_45%,rgba(0,0,0,0.5)_100%)] pointer-events-none" />
       </div>
 
+      {/* Interactive Drifting & Rotating Jigsaw Puzzle Pieces & Spirals */}
+      <JigsawAmbientOverlay
+        interactionEnergyRef={interactionEnergyRef}
+        pointerOffsetRef={pointerOffsetRef}
+        scrollProgressRef={scrollProgressRef}
+        reducedMotion={reducedMotion}
+      />
+
       {/* Main Chamber Card - Translucent Glassmorphic Surface with 66% Opacity */}
       <div
         style={{
@@ -833,31 +905,140 @@ export const RecruiterIntroGatekeeper: React.FC<RecruiterIntroGatekeeperProps> =
         }}
         className="relative z-10 max-w-5xl w-full my-3 sm:my-auto border-2 border-red-700/60 rounded-2xl sm:rounded-3xl shadow-[0_0_100px_rgba(220,38,38,0.35)] p-3.5 sm:p-8 lg:p-10 backdrop-blur-md space-y-5 sm:space-y-7 animate-in fade-in zoom-in-95 duration-300 transition-[background-color] duration-300"
       >
-        
+        {/* Subtle Inner-Chamber Floating Jigsaw Corner Pieces (Gently drift & rotate on modal interaction) */}
+        <div
+          className="absolute inset-0 overflow-hidden rounded-2xl sm:rounded-3xl pointer-events-none select-none -z-10"
+          aria-hidden="true"
+        >
+          <div
+            style={{
+              animation: reducedMotion ? 'none' : 'jigsawDriftGentle 10s ease-in-out infinite',
+            }}
+            className={`jigsaw-motion-layer absolute -top-3 right-10 sm:right-20 w-20 h-20 transition-opacity duration-500 ${
+              isModalInteracting ? 'opacity-35' : 'opacity-15'
+            } ${jigsawMotionPaused ? 'jigsaw-anim-paused' : ''}`}
+          >
+            <JigsawPieceSvg
+              className="w-full h-full rotate-12"
+              strokeColor="#ef4444"
+              fillColor="rgba(127, 29, 29, 0.25)"
+              withSpiral
+              spiralColor="#dfb15b"
+            />
+          </div>
+          <div
+            style={{
+              animation: reducedMotion ? 'none' : 'jigsawDriftReverse 12s ease-in-out infinite',
+            }}
+            className={`jigsaw-motion-layer absolute bottom-16 -left-4 w-18 h-18 transition-opacity duration-500 ${
+              isModalInteracting ? 'opacity-30' : 'opacity-10'
+            } ${jigsawMotionPaused ? 'jigsaw-anim-paused' : ''}`}
+          >
+            <JigsawPieceSvg
+              className="w-full h-full -rotate-12"
+              strokeColor="#dfb15b"
+              fillColor="rgba(223, 177, 91, 0.1)"
+            />
+          </div>
+          <div
+            style={{
+              animation: reducedMotion ? 'none' : 'jigsawSpiralSlow 18s linear infinite',
+            }}
+            className={`jigsaw-motion-layer absolute top-1/2 -right-6 w-24 h-24 transition-opacity duration-500 ${
+              isModalInteracting ? 'opacity-25' : 'opacity-10'
+            } ${jigsawMotionPaused ? 'jigsaw-anim-paused' : ''}`}
+          >
+            <JigsawSpiralSvg className="w-full h-full" strokeColor="#dc2626" />
+          </div>
+        </div>
+
         {/* Top Industrial Bar & CCTV Tape Status */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-red-900/40">
+        <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-red-900/40">
           <div className="flex items-center gap-4">
             {/* Jigsaw Stylized Graphic Designer Puppet Icon */}
-            <div className="relative h-16 w-16 sm:h-20 sm:w-20 rounded-2xl bg-black border-2 border-red-600/70 p-1 flex items-center justify-center shrink-0 overflow-hidden shadow-[0_0_25px_rgba(220,38,38,0.4)]">
+            <div
+              style={{
+                animation: reducedMotion ? 'none' : 'jigsawDriftGentle 9s ease-in-out infinite',
+              }}
+              className={`jigsaw-motion-layer relative h-16 w-16 sm:h-20 sm:w-20 rounded-2xl bg-black border-2 border-red-600/70 p-1 flex items-center justify-center shrink-0 overflow-hidden shadow-[0_0_25px_rgba(220,38,38,0.4)] transition-shadow duration-300 ${
+                isModalInteracting ? 'shadow-[0_0_32px_rgba(239,68,68,0.65)]' : ''
+              } ${jigsawMotionPaused ? 'jigsaw-anim-paused' : ''}`}
+            >
+              {/* Subtle Rotating Spiral Behind Emblem */}
+              <div
+                style={{
+                  animation: reducedMotion ? 'none' : 'jigsawSpiralSlow 14s linear infinite',
+                }}
+                className={`jigsaw-motion-layer absolute inset-1 opacity-35 pointer-events-none ${
+                  jigsawMotionPaused ? 'jigsaw-anim-paused' : ''
+                }`}
+              >
+                <JigsawSpiralSvg className="w-full h-full" strokeColor="#dc2626" />
+              </div>
               <img
                 src="./image.png?v=3"
                 alt="Jonny Coke Logo"
-                className="w-full h-full object-contain filter drop-shadow-[0_0_8px_rgba(220,38,38,0.8)]"
+                className="relative z-10 w-full h-full object-contain filter drop-shadow-[0_0_8px_rgba(220,38,38,0.8)]"
                 referrerPolicy="no-referrer"
               />
-              <div className="absolute top-1 left-1.5 flex items-center gap-1">
+              {/* Corner Drifting Mini Jigsaw Piece */}
+              <div
+                style={{
+                  animation: reducedMotion ? 'none' : 'jigsawDriftReverse 7s ease-in-out infinite',
+                }}
+                className={`jigsaw-motion-layer absolute top-0.5 right-0.5 w-4 h-4 z-10 opacity-80 pointer-events-none ${
+                  jigsawMotionPaused ? 'jigsaw-anim-paused' : ''
+                }`}
+              >
+                <JigsawPieceSvg
+                  className="w-full h-full"
+                  strokeColor="#dfb15b"
+                  fillColor="rgba(185, 28, 28, 0.55)"
+                />
+              </div>
+              <div className="absolute top-1 left-1.5 flex items-center gap-1 z-10">
                 <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-ping" />
                 <span className="text-[8px] font-mono text-red-400 font-bold">REC</span>
               </div>
-              <div className="absolute bottom-1 inset-x-1 text-center bg-red-950/80 rounded py-0.2">
+              <div className="absolute bottom-1 inset-x-1 text-center bg-red-950/80 rounded py-0.2 z-10">
                 <span className="text-[7px] font-mono text-red-300 tracking-tighter">CAM 04: JIGSAW</span>
               </div>
             </div>
 
             <div>
-              <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-[10px] font-mono font-bold bg-red-950/80 text-red-400 border border-red-600/50 uppercase tracking-widest">
-                <ShieldAlert className="w-3 h-3 text-red-500 animate-pulse" />
-                JIGSAW GRAPHIC DESIGN PROTOCOL // REVERSE-RECRUITER &amp; CLIENT CHAMBER
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-[10px] font-mono font-bold bg-red-950/80 text-red-400 border border-red-600/50 uppercase tracking-widest">
+                  <span
+                    style={{
+                      animation: reducedMotion ? 'none' : 'jigsawSpiralSlow 10s linear infinite',
+                    }}
+                    className={`jigsaw-motion-layer inline-flex w-3.5 h-3.5 shrink-0 ${
+                      jigsawMotionPaused ? 'jigsaw-anim-paused' : ''
+                    }`}
+                  >
+                    <JigsawPieceSvg
+                      className="w-full h-full"
+                      strokeColor="#ef4444"
+                      fillColor="rgba(220, 38, 38, 0.35)"
+                    />
+                  </span>
+                  JIGSAW GRAPHIC DESIGN PROTOCOL // REVERSE-RECRUITER &amp; CLIENT CHAMBER
+                </div>
+                <span
+                  style={{
+                    animation: reducedMotion ? 'none' : 'jigsawDriftReverse 8s ease-in-out infinite',
+                  }}
+                  className={`jigsaw-motion-layer inline-flex items-center gap-1 text-[10px] font-mono font-bold text-[#dfb15b] uppercase tracking-wider ${
+                    jigsawMotionPaused ? 'jigsaw-anim-paused' : ''
+                  }`}
+                >
+                  <JigsawPieceSvg
+                    className="w-3.5 h-3.5"
+                    strokeColor="#dfb15b"
+                    fillColor="rgba(223, 177, 91, 0.2)"
+                  />
+                  EXTREMELY PETTY EDITION
+                </span>
               </div>
               <h1 className="text-xl sm:text-2xl lg:text-3xl font-black text-white tracking-tight mt-1">
                 &ldquo;I Want To Play A Game, Recruiter... Or Client.&rdquo;

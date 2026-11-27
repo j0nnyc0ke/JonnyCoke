@@ -43,6 +43,11 @@ import {
   X,
 } from 'lucide-react';
 import { RecruiterIntroGatekeeper } from './components/RecruiterIntroGatekeeper';
+import { LuxuryWhiteCVPortfolio } from './components/LuxuryWhiteCVPortfolio';
+import {
+  ProtocolTransitionHUD,
+  ProtocolTransitionPhase,
+} from './components/ProtocolTransitionHUD';
 
 export default function App() {
   // Navigation View: '3d' | '2d' | 'portfolio' | 'cv'
@@ -69,7 +74,15 @@ export default function App() {
     caseStudyCount: number;
   } | null>(null);
 
-  // Recruiter Gatekeeper: The site MUST start in the reverse recruiters chamber
+  // Entry site flow: start as white luxury CV portfolio, then after 5 clicks flash parody error,
+  // run a non-blocking 15s corner clock countdown, and transition via CRT static into Jigsaw Protocol.
+  const [entrySiteMode, setEntrySiteMode] = useState<'luxury_cv' | 'jigsaw_arcade'>('luxury_cv');
+  const [cvClickCount, setCvClickCount] = useState<number>(0);
+  const [transitionPhase, setTransitionPhase] = useState<ProtocolTransitionPhase>('browsing');
+  const [countdownSeconds, setCountdownSeconds] = useState<number>(15);
+  const [parodyMessageIndex, setParodyMessageIndex] = useState<number>(0);
+
+  // Recruiter Gatekeeper: Engaged as soon as the site transitions into the Jigsaw / Arcade universe
   const [gatekeeperDismissed, setGatekeeperDismissed] = useState<boolean>(false);
   const [showGatekeeperModal, setShowGatekeeperModal] = useState<boolean>(false);
 
@@ -219,6 +232,78 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const CLICK_TRIGGER_THRESHOLD = 5;
+
+  const handleWhitePortfolioClick = () => {
+    if (transitionPhase !== 'browsing') return;
+    const nextCount = cvClickCount + 1;
+    setCvClickCount(nextCount);
+    if (nextCount >= CLICK_TRIGGER_THRESHOLD) {
+      if (settings.soundEnabled) {
+        soundEngine.unmute();
+        soundEngine.resumeContext();
+        soundEngine.playSawBuzz();
+        soundEngine.playSawTapeHiss();
+      }
+      setParodyMessageIndex(prev => (prev + 1) % 2);
+      setCountdownSeconds(15);
+      setTransitionPhase('parody_flash');
+    }
+  };
+
+  // Auto-dismiss the parody flash modal after 2.6s so the user keeps browsing during the countdown
+  useEffect(() => {
+    if (transitionPhase !== 'parody_flash') return;
+    const timer = window.setTimeout(() => {
+      setTransitionPhase(prev => (prev === 'parody_flash' ? 'countdown' : prev));
+    }, 2600);
+    return () => window.clearTimeout(timer);
+  }, [transitionPhase]);
+
+  // 1-second corner clock countdown while keeping the white portfolio 100% interactive
+  useEffect(() => {
+    if (transitionPhase !== 'parody_flash' && transitionPhase !== 'countdown') return;
+    const interval = window.setInterval(() => {
+      setCountdownSeconds(prev => (prev <= 1 ? 0 : prev - 1));
+    }, 1000);
+    return () => window.clearInterval(interval);
+  }, [transitionPhase]);
+
+  // Trigger CRT static transition as soon as countdown hits 00:00
+  useEffect(() => {
+    if (
+      (transitionPhase === 'countdown' || transitionPhase === 'parody_flash') &&
+      countdownSeconds <= 0
+    ) {
+      setTransitionPhase('static_burst');
+    }
+  }, [transitionPhase, countdownSeconds]);
+
+  // Execute CRT static burst and swap into Jigsaw Protocol + Arcade website
+  useEffect(() => {
+    if (transitionPhase !== 'static_burst') return;
+    if (!soundEngine.getMuted()) {
+      soundEngine.resumeContext();
+      soundEngine.playSawTapeHiss();
+      soundEngine.playSawClank();
+    }
+    const swapTimer = window.setTimeout(() => {
+      setEntrySiteMode('jigsaw_arcade');
+      setGatekeeperDismissed(false);
+      setShowGatekeeperModal(true);
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }, 620);
+
+    const finishTimer = window.setTimeout(() => {
+      setTransitionPhase('complete');
+    }, 1250);
+
+    return () => {
+      window.clearTimeout(swapTimer);
+      window.clearTimeout(finishTimer);
+    };
+  }, [transitionPhase]);
+
   const handleOpenCV = () => {
     setCvEarned(true);
     try {
@@ -227,6 +312,28 @@ export default function App() {
     setCurrentView('cv');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+
+  if (entrySiteMode === 'luxury_cv') {
+    return (
+      <>
+        <LuxuryWhiteCVPortfolio
+          onRegisterClick={handleWhitePortfolioClick}
+          reducedMotion={settings.reducedMotion}
+        />
+        <ProtocolTransitionHUD
+          phase={transitionPhase}
+          secondsRemaining={countdownSeconds}
+          parodyMessageIndex={parodyMessageIndex}
+          onDismissParodyFlash={() => setTransitionPhase('countdown')}
+          onSkipToStaticNow={() => {
+            setCountdownSeconds(0);
+            setTransitionPhase('static_burst');
+          }}
+          reducedMotion={settings.reducedMotion}
+        />
+      </>
+    );
+  }
 
   return (
     <div
@@ -938,6 +1045,7 @@ export default function App() {
       {/* MODALS */}
       {(!gatekeeperDismissed || showGatekeeperModal) && (
         <RecruiterIntroGatekeeper
+          reducedMotion={settings.reducedMotion}
           onComplete={() => {
             setGatekeeperDismissed(true);
             setShowGatekeeperModal(false);
@@ -1056,6 +1164,14 @@ export default function App() {
           </div>
         </div>
       )}
+      {/* Static Burst Transition Overlay (finishes fading out over the Jigsaw Protocol Chamber) */}
+      <ProtocolTransitionHUD
+        phase={transitionPhase}
+        secondsRemaining={countdownSeconds}
+        parodyMessageIndex={parodyMessageIndex}
+        onDismissParodyFlash={() => setTransitionPhase('countdown')}
+        reducedMotion={settings.reducedMotion}
+      />
     </div>
   );
 }

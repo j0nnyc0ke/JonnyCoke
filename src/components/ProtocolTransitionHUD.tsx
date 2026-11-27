@@ -18,18 +18,18 @@ const PARODY_MESSAGES = [
     code: 'ERR_403 // 4.7_SECOND_SKIM_DETECTED',
     headline: 'Wait... Did you actually inspect the kerning, or are you skimming?',
     detail:
-      'Minimalist white gallery privileges are being revoked. Initiating Reverse-Recruiter Jigsaw Protocol in 15 seconds. Keep browsing while you still can.',
+      'Minimalist white gallery privileges are being revoked. Initiating Reverse-Recruiter Jigsaw Protocol in 10 seconds. Keep browsing while you still can.',
   },
   {
     code: 'ERR_418 // SPEC_WORK_FIREWALL_TRIPPED',
     headline: 'Unpaid brief & generic portfolio review vibes detected.',
     detail:
-      'Too much tasteful whitespace makes hiring managers reckless. Switching studio frequency to Jigsaw Chamber in 15 seconds.',
+      'Too much tasteful whitespace makes hiring managers reckless. Switching studio frequency to Jigsaw Chamber in 10 seconds.',
   },
 ];
 
 /**
- * Displays the Parody Error Flash, non-blocking Corner Analog+Digital 15s Clock Countdown,
+ * Displays the Parody Error Flash, non-blocking Corner Analog+Digital 10s Clock Countdown,
  * and full-screen CRT Static transition into the Jigsaw Protocol & Arcade Website.
  */
 export const ProtocolTransitionHUD: React.FC<ProtocolTransitionHUDProps> = ({
@@ -100,8 +100,8 @@ export const ProtocolTransitionHUD: React.FC<ProtocolTransitionHUDProps> = ({
 
   if (phase === 'browsing' || phase === 'complete') return null;
 
-  // Clock progress calculations (15s -> 0s)
-  const totalSeconds = 15;
+  // Clock progress calculations (10s -> 0s)
+  const totalSeconds = 10;
   const clamped = Math.max(0, Math.min(totalSeconds, secondsRemaining));
   const progress = clamped / totalSeconds;
   const radius = 23;
@@ -166,14 +166,14 @@ export const ProtocolTransitionHUD: React.FC<ProtocolTransitionHUDProps> = ({
             <div className="pt-4 border-t border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-2 text-xs font-mono text-red-400">
                 <Radio className="w-4 h-4 animate-pulse" />
-                <span>15-SECOND COUNTDOWN INITIATED</span>
+                <span>10-SECOND COUNTDOWN INITIATED</span>
               </div>
               <button
                 type="button"
                 onClick={onDismissParodyFlash}
                 className="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-mono font-bold transition cursor-pointer"
               >
-                Keep Browsing (15s Timer)
+                Keep Browsing (10s Timer)
               </button>
             </div>
           </div>

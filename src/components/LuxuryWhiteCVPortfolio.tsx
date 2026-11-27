@@ -1,40 +1,56 @@
 import React, { useEffect, useRef, useState } from 'react';
 import QRCode from 'qrcode';
 import {
+  ArrowLeft,
+  ArrowRight,
   ArrowUpRight,
   Check,
   ChevronDown,
   Copy,
   Download,
   ExternalLink,
+  Eye,
   FileText,
   Mail,
   MapPin,
+  Palette,
   Phone,
   Play,
+  QrCode,
   Sparkles,
   X,
 } from 'lucide-react';
 import { CREATOR_PROFILE } from '../data/portfolioData';
+import heroAtelierImg from '../assets/images/hero_editorial_atelier_1795821801488.jpg';
 
 interface LuxuryWhiteCVPortfolioProps {
   onRegisterClick: () => void;
   reducedMotion?: boolean;
 }
 
+interface GalleryMediaSlide {
+  label: string;
+  imageUrl?: string;
+  videoUrl?: string;
+}
+
 interface FeaturedCaseStudy {
   id: string;
+  indexNum: string;
+  fibonacciSpan: 'lead' | 'tall' | 'wide' | 'standard';
   discipline: string;
-  filterGroup: 'product_ar' | 'global_civic' | 'editorial_brand';
+  filterGroup: 'product_ar' | 'global_civic' | 'editorial_ppa' | 'brand_motion';
   title: string;
   organisation: string;
   timeframe: string;
   role: string;
+  awardNote?: string;
   summary: string;
   imageUrl: string;
+  previewVideoUrl?: string;
   videoUrl?: string;
-  pdfUrl?: string;
   externalUrl?: string;
+  gallerySlides: GalleryMediaSlide[];
   metrics: { value: string; label: string }[];
   tagsLine: string;
   highlights: string[];
@@ -52,147 +68,287 @@ interface ExperienceRole {
 
 const FEATURED_CASE_STUDIES: FeaturedCaseStudy[] = [
   {
-    id: 'heart-neuro',
-    discipline: 'Digital Product & AI UX',
-    filterGroup: 'product_ar',
-    title: 'Heart Neuro — AI Neurodivergent Dating Platform',
-    organisation: 'Heart Neuro (heartneuro.love)',
-    timeframe: 'Jun 2026 – Present',
-    role: 'Sole Creator, Lead Product Designer & Developer',
-    summary:
-      'Designing and engineering an AI-powered dating platform pairing neurodivergent singles (Autistic, ADHD, AuDHD, Dyspraxic, HSP) across 8 deep compatibility vectors including sensory thresholds, communication style, lifestyle pacing, and core values.',
-    imageUrl: './assets/heartneuro/og-image.jpg',
-    externalUrl: 'https://heartneuro.love',
-    metrics: [
-      { value: '8-Vector', label: 'Sensory Algorithm' },
-      { value: 'WCAG AAA', label: 'Sensory UX' },
-      { value: '60-Min', label: 'Pre-Agreed Timers' },
-    ],
-    tagsLine: 'UI/UX Architecture · Sensory Compatibility Matching · Zero Tracking Bloat',
-    highlights: [
-      'Engineered 8-vector sensory compatibility matching across decibel, light, touch, and crowd thresholds.',
-      'Built low-anxiety social boundaries including code-enforced 60-minute date timers and parallel-play activity formats.',
-      'Designed calm, predictable visual hierarchy eliminating dopamine swipe-burnout and masking fatigue.',
-    ],
-  },
-  {
     id: 'dietetics-ar',
+    indexNum: '01',
+    fibonacciSpan: 'lead',
     discipline: 'Augmented Reality & Print',
     filterGroup: 'product_ar',
-    title: 'Pioneering AR Membership Publication',
+    title: 'Dietetics Today — UK Sector-First AR Magazine',
     organisation: 'Century One Publishing · British Dietetic Association',
     timeframe: '2018 – 2019',
     role: 'Lead Editorial Designer & AR Pioneer',
+    awardNote: '1st in UK Membership & Trade Union Sector',
     summary:
-      'Spearheaded the design and technical rollout of the UK membership and trade union publishing sector’s first-ever Augmented Reality enabled magazine. Scanning physical covers launched live 3D motion graphics, video interviews, and digital overlays.',
+      'Spearheaded the design and technical deployment of the UK membership and trade union publishing sector’s first-ever Augmented Reality enabled print magazine. Physical covers unlock live 3D motion graphics, video interviews, and interactive editorial layers.',
     imageUrl: './portfolio/dt_magazine_cover.png',
+    previewVideoUrl: './videos/dtcover1-ar.mp4',
+    videoUrl: './videos/dtcover1-ar.mp4',
     externalUrl: 'https://youtube.com/shorts/FWwvsqd4Gcg?si=779uiQqzg0WxBYoi',
+    gallerySlides: [
+      { label: 'AR Live Motion Cover', videoUrl: './videos/dtcover1-ar.mp4', imageUrl: './portfolio/dt_magazine_cover.png' },
+      { label: 'Print Master Cover', imageUrl: './portfolio/dt_magazine_cover.png' },
+    ],
     metrics: [
       { value: '1st in Sector', label: 'AR Print Milestone' },
-      { value: '2x Finalist', label: 'PPA Awards' },
-      { value: '15,000+', label: 'Audience Scaled' },
+      { value: '15,000+', label: 'Social Reach Built' },
+      { value: '2x Finalist', label: 'PPA Portfolio' },
     ],
     tagsLine: 'Augmented Reality · InDesign · Photoshop · After Effects',
     highlights: [
-      'First Augmented Reality enabled print publication in the UK membership & trade union sector.',
-      'Integrated scannable optical markers seamlessly into high-craft editorial typography and layouts.',
-      'Recognised alongside Century One’s PPA Award Finalist portfolio (2016 & 2017).',
+      'Pioneered the UK membership & trade union publishing sector’s first AR-enabled print cover.',
+      'Embedded optical recognition targets seamlessly inside Swiss editorial typography grids.',
+      'Watched physical print circulation fuse with interactive smartphone 3D motion stories.',
+    ],
+  },
+  {
+    id: 'heart-neuro',
+    indexNum: '02',
+    fibonacciSpan: 'tall',
+    discipline: 'Digital Product & AI UX',
+    filterGroup: 'product_ar',
+    title: 'Heart Neuro — AI Sensory Dating Architecture',
+    organisation: 'Heart Neuro (heartneuro.love)',
+    timeframe: 'Jun 2026 – Present',
+    role: 'Sole Creator, Lead Product Designer & Developer',
+    awardNote: '8-Vector Sensory Algorithm',
+    summary:
+      'Solely architecting and designing an AI-powered dating platform pairing neurodivergent singles across eight compatibility dimensions: sensory tolerances, neuro-type, pacing, communication style, and core values.',
+    imageUrl: './assets/heartneuro/og-image.jpg',
+    externalUrl: 'https://heartneuro.love',
+    gallerySlides: [
+      { label: 'Brand & Sensory Identity', imageUrl: './assets/heartneuro/og-image.jpg' },
+      { label: 'Discovery Interface', imageUrl: './assets/heartneuro/screenshot-discover.jpg' },
+      { label: 'Quiet Venues & Safety', imageUrl: './assets/heartneuro/screenshot-venues.jpg' },
+      { label: 'Calm Communication UI', imageUrl: './assets/heartneuro/screenshot-chat.jpg' },
+    ],
+    metrics: [
+      { value: '8-Vector', label: 'Compatibility Model' },
+      { value: 'WCAG AAA', label: 'Sensory UX' },
+      { value: '60-Min', label: 'Date Boundaries' },
+    ],
+    tagsLine: 'Product Architecture · Sensory AI Matching · WCAG AAA',
+    highlights: [
+      'Matches Autistic, ADHD, AuDHD, Dyspraxic, and HSP singles by real sensory thresholds.',
+      'Eliminates dopamine swipe-burnout with code-enforced 60-minute timers and parallel-play dates.',
+      'Designed calm visual contrast and zero-masking onboarding flows from scratch.',
+    ],
+  },
+  {
+    id: 'geoscientist-ppa',
+    indexNum: '03',
+    fibonacciSpan: 'standard',
+    discipline: 'Scientific Editorial Systems',
+    filterGroup: 'editorial_ppa',
+    title: 'Geoscientist — 28+ Issues & PPA Cover Finalist',
+    organisation: 'Geological Society of London',
+    timeframe: 'May 2015 – Dec 2017',
+    role: 'Editorial Art Director & Production Lead',
+    awardNote: 'PPA Finalist · Cover of the Year 2017',
+    summary:
+      'Sole monthly art direction, scientific infographic systems, and colorblind-safe cartography for the Geological Society of London—shortlisted for PPA Cover of the Year (Business, 2017).',
+    imageUrl: './assets/aistudio/IMG_5996_7f12e8e4.jpeg',
+    externalUrl: 'https://geoscientist.online/wp-content/uploads/2025/05/Geoscientist-2017_27_04-May.pdf',
+    gallerySlides: [
+      { label: 'Blowing Hot & Cold (PPA Nominee)', imageUrl: './assets/aistudio/IMG_5996_7f12e8e4.jpeg' },
+      { label: 'Hardstoft First Oilfield', imageUrl: './portfolio/pages/page_06.png' },
+      { label: 'Game of Drones Surveys', imageUrl: './portfolio/pages/page_07.png' },
+      { label: 'UN Sustainable Futures', imageUrl: './portfolio/pages/page_09.png' },
+      { label: '50+ Cover Retrospective', imageUrl: './assets/aistudio/Geoscientist_magazine_covers_as_cake_topper_sugarsheets_9180e218.jpeg' },
+    ],
+    metrics: [
+      { value: 'PPA Finalist', label: 'Cover of the Year' },
+      { value: '28+ Issues', label: 'Sole Art Direction' },
+      { value: '29 PDFs', label: 'Digital Archives' },
+    ],
+    tagsLine: 'Editorial Grids · Scientific Cartography · PPA Shortlisted',
+    highlights: [
+      'Shortlisted for PPA Cover of the Year (Business, 2017) for "Blowing Hot & Cold".',
+      'Translated dense seismic, glacial, and climate telemetry into clear visual narratives.',
+      'Delivered 29 consecutive accessible digital PDF issues archived by the Fellowship.',
     ],
   },
   {
     id: 'commonwealth-secretariat',
+    indexNum: '04',
+    fibonacciSpan: 'standard',
     discipline: 'Global Diplomatic Campaigns',
     filterGroup: 'global_civic',
-    title: 'Commonwealth Secretariat Global Campaigns',
-    organisation: 'Commonwealth Secretariat · Marlborough House, London',
+    title: 'Commonwealth Secretariat Global Summits',
+    organisation: 'Commonwealth Secretariat · Marlborough House',
     timeframe: 'Jul 2023 – Mar 2024',
     role: 'Digital Content Designer',
     summary:
-      'Crafted visual communications for landmark international summits attended by members of the Royal Family and Commonwealth High Commissioners across 56 member nations, including "Commonwealth Says No MORE" and the Blue Charter newsletters.',
+      'Crafted high-profile visual communications for landmark summits attended by members of the Royal Family and High Commissioners across 56 member nations, including "Commonwealth Says No MORE" and Blue Charter newsletters.',
     imageUrl: './assets/cv/cv_img_8.jpg',
     externalUrl: 'https://thecommonwealth.org/our-work/commonwealth-says-no-more',
+    gallerySlides: [
+      { label: 'Commonwealth Global Campaign', imageUrl: './assets/cv/cv_img_8.jpg' },
+      { label: 'Diplomatic Assembly Visuals', imageUrl: './portfolio/pages/page_01.png' },
+    ],
     metrics: [
       { value: '45%', label: 'Email Open Rate' },
       { value: '56 Nations', label: 'Global Reach' },
       { value: 'Royal Events', label: 'Dignitary Summits' },
     ],
-    tagsLine: 'HTML Email UX · After Effects Video · Accessible Digital Design',
+    tagsLine: 'HTML Email UX · After Effects Motion · WCAG Digital Systems',
     highlights: [
-      'Delivered responsive HTML email campaigns consistently achieving 45% verified open rates.',
-      'Coordinated visual assets for international summits attended by Royal Family members and High Commissioners.',
-      'Produced captioned accessible video and editorial collateral for the Commonwealth Says No MORE campaign.',
+      'Engineered responsive HTML email newsletters sustaining 45% verified open rates.',
+      'Delivered visual collateral for Royal Family assemblies and international summits.',
+      'Produced captioned accessible video and editorial systems across 56 member states.',
     ],
   },
   {
     id: 'tfl-on-route',
+    indexNum: '05',
+    fibonacciSpan: 'standard',
     discipline: 'Accessible Public Publishing',
     filterGroup: 'global_civic',
-    title: "TfL 'On Route' Issue 25 & Metro Commuter Media",
+    title: "TfL 'On Route' Issue 25 & Metro Press",
     organisation: 'Transport for London (TfL)',
     timeframe: 'Jan 2022 – Mar 2022',
     role: 'Lead Graphic Designer (Freelance)',
     summary:
-      "Served as Lead Designer for Issue 25 of On Route—TfL's official Taxi & Private Hire publication—engineering a fully WCAG-compliant accessible PDF edition alongside high-visibility Metro newspaper travel spreads reaching over 1M daily commuters.",
+      'Served as sole Lead Designer for Issue 25 of TfL’s official Taxi & Private Hire publication—engineering a strictly WCAG-compliant 32-page PDF alongside Metro commuter newspaper features.',
     imageUrl: './portfolio/pages/page_04.png',
     externalUrl: 'https://content.tfl.gov.uk/on-route-issue-25.pdf',
+    gallerySlides: [
+      { label: 'On Route Issue 25 Cover', imageUrl: './portfolio/pages/page_04.png' },
+      { label: 'Metro Commuter Spread', imageUrl: './portfolio/pages/page_05.png' },
+      { label: 'TfL Campaign Layout', imageUrl: './assets/cv/cv_img_7.jpg' },
+    ],
     metrics: [
-      { value: 'WCAG 2.1', label: 'Accessibility Spec' },
-      { value: '1M+ Readers', label: 'Metro Circulation' },
-      { value: 'Issue 25', label: '32-Page Publication' },
+      { value: 'WCAG 2.1', label: 'Tagged PDF Spec' },
+      { value: '1M+ Daily', label: 'Metro Readers' },
+      { value: '32 Pages', label: 'Issue 25 Lead' },
     ],
-    tagsLine: 'InDesign Accessible PDF · Acrobat Pro Accessibility · Johnston Identity',
+    tagsLine: 'Accessible PDF Architecture · Johnston Typeface · Commuter Press',
     highlights: [
-      'Engineered full screen-reader tag trees, semantic reading order, and WCAG contrast across all 32 pages.',
-      'Designed full-page Metro commuter newspaper spreads distributed across Greater London.',
-      'Collaborated directly with TfL editorial leads and public sector accessibility auditors.',
-    ],
-  },
-  {
-    id: 'geoscientist-ppa',
-    discipline: 'Scientific Editorial & PPA Nominee',
-    filterGroup: 'editorial_brand',
-    title: 'Geoscientist Fellowship Magazine (28+ Issues)',
-    organisation: 'Geological Society of London',
-    timeframe: 'May 2015 – Dec 2017',
-    role: 'Editorial Art Director & Production Lead',
-    summary:
-      'Sole monthly art direction, scientific infographic systems, and colorblind-safe cartography for the Geological Society of London—culminating in a prestigious PPA Awards Cover of the Year nomination in 2017.',
-    imageUrl: './assets/aistudio/IMG_5996_7f12e8e4.jpeg',
-    externalUrl: 'https://geoscientist.online/wp-content/uploads/2025/05/Geoscientist-2017_27_04-May.pdf',
-    metrics: [
-      { value: 'PPA Finalist', label: 'Cover of the Year 2017' },
-      { value: '28+ Issues', label: 'Consecutive Art Direction' },
-      { value: '300 DPI', label: 'Scientific Pre-Press' },
-    ],
-    tagsLine: 'Editorial Systems · Scientific Cartography · PPA Cover Nominee',
-    highlights: [
-      'Shortlisted for PPA Cover of the Year (Business, 2017) for "Blowing Hot & Cold" (Vol 27 No 4).',
-      'Translated complex seismic, climate, and stratigraphic data into high-legibility infographics.',
-      'Produced 29 consecutive accessible digital PDF issues archived by the Geological Society.',
+      'Built full semantic screen-reader tag trees and verified contrast across 32 pages.',
+      'Designed full-page Metro commuter spreads reaching Greater London transit riders.',
+      'Upheld Transport for London’s iconic typographic and wayfinding heritage.',
     ],
   },
   {
     id: 'dewalt-dragonfly',
+    indexNum: '06',
+    fibonacciSpan: 'wide',
     discipline: 'Global Licensing & 3D Motion',
-    filterGroup: 'editorial_brand',
+    filterGroup: 'brand_motion',
     title: 'DeWalt & Stanley Workwear Launch & POS',
     organisation: 'Dragonfly Venture / WIP · St Albans',
     timeframe: 'Aug 2022 – Oct 2022',
     role: 'Digital Content Executive',
     summary:
-      'Multi-channel retail launch assets for globally licensed power-tool apparel brands DeWalt and Stanley Workwear—spanning 3D commercial launch animations, retail point-of-sale displays, and precision packaging die-lines.',
-    imageUrl: './assets/aistudio/image_6d5c3406.jpeg',
+      'Multi-channel retail launch assets for globally licensed power-tool apparel leaders DeWalt and Stanley Workwear—spanning 1080p 3D product animations, Howdens POS displays, and packaging engineering.',
+    imageUrl: './assets/aistudio/dewalt_dragonfly_video_thumb.jpg',
+    previewVideoUrl: './assets/aistudio/DeWalt_Dragonfly_95f16727.mp4',
     videoUrl: './assets/aistudio/DeWalt_Dragonfly_95f16727.mp4',
+    gallerySlides: [
+      { label: '3D Motion Commercial (1080p)', videoUrl: './assets/aistudio/DeWalt_Dragonfly_95f16727.mp4', imageUrl: './assets/aistudio/dewalt_dragonfly_video_thumb.jpg' },
+      { label: 'Howdens Retail POS Display', imageUrl: './assets/aistudio/image_6d5c3406.jpeg' },
+    ],
     metrics: [
       { value: 'Tier-1 Global', label: 'Licensed Brands' },
-      { value: '1080p 3D', label: 'Motion Launch' },
-      { value: 'UK & EU', label: 'Retail POS Rollout' },
+      { value: '1080p 3D', label: 'Launch Film' },
+      { value: 'UK & EU', label: 'Trade Retail POS' },
     ],
-    tagsLine: '3D Motion Direction · Retail Point-of-Sale · Vector Packaging',
+    tagsLine: '3D Motion Direction · Point-of-Sale Displays · Vector Pre-Flight',
     highlights: [
-      'Directed 1080p 3D commercial product animation highlighting steel-toe engineering and leather treatments.',
-      'Delivered Howdens trade merchant retail POS display headers and packaging die-lines.',
-      'Pre-flighted artwork and converted complex industrial photography into clean vector assets.',
+      'Directed 1080p 3D launch motion highlighting steel-toe and midsole protection.',
+      'Executed national retail POS merchandising headers and packaging artwork.',
+      'Pre-flighted complex industrial photography and vector technical dielines.',
+    ],
+  },
+  {
+    id: 'scope-ppa',
+    indexNum: '07',
+    fibonacciSpan: 'tall',
+    discipline: 'Membership Publishing',
+    filterGroup: 'editorial_ppa',
+    title: 'Scope Magazine — PPA Finalist Art Direction',
+    organisation: 'Century One · IPEM Biomedical Engineering',
+    timeframe: '2015 – 2019',
+    role: 'Production & Editorial Designer',
+    awardNote: 'PPA Finalist · Membership Magazine of the Year',
+    summary:
+      'Designed clinical oncology and biomedical engineering flagship editions for IPEM, bridging print craft with tablet editions—recognised as a PPA Awards Finalist for Membership Magazine of the Year (2016).',
+    imageUrl: './assets/aistudio/c7josnyu0aiyfrb_cd4a47ae.jpeg',
+    gallerySlides: [
+      { label: 'PPA Finalist Print & Digital Edition', imageUrl: './assets/aistudio/c7josnyu0aiyfrb_cd4a47ae.jpeg' },
+      { label: 'Clinical Brachytherapy Spread', imageUrl: './assets/aistudio/drabsdcxuaazuza-1_6f3fa271.jpeg' },
+    ],
+    metrics: [
+      { value: 'PPA Finalist', label: 'Magazine of Year' },
+      { value: 'Print + iPad', label: 'Dual Edition' },
+      { value: 'Clinical', label: 'Research Clarity' },
+    ],
+    tagsLine: 'PPA Shortlisted · Biomedical Infographics · Tablet Publishing',
+    highlights: [
+      'Shortlisted at the 2016 PPA Awards for Membership Magazine of the Year.',
+      'Structured peer-reviewed oncology tables and modular multi-column layouts.',
+      'Unified tactile print typography with interactive digital tablet editions.',
+    ],
+  },
+  {
+    id: 'brent-civic',
+    indexNum: '08',
+    fibonacciSpan: 'standard',
+    discipline: 'Civic Culture & Public Health',
+    filterGroup: 'global_civic',
+    title: 'London Borough of Brent — Civic & Mayoral',
+    organisation: 'Brent Council · London Borough of Culture',
+    timeframe: 'Jan 2020 – Mar 2020',
+    role: 'Communications Graphic Designer',
+    summary:
+      'Delivered high-impact municipal campaigns for 330,000+ residents—spanning "Brent’s Reggae Roots" Borough of Culture spreads, Mayor of Brent Wembley Stadium ceremonial collateral, and public health campaigns.',
+    imageUrl: './assets/aistudio/IMG_6001_6f94d77f.jpeg',
+    gallerySlides: [
+      { label: 'No Bass Like Home — Reggae Roots', imageUrl: './assets/aistudio/IMG_6001_6f94d77f.jpeg' },
+      { label: 'Mayor of Brent Wembley VIP Invite', imageUrl: './assets/aistudio/image_e4980fe9.png' },
+      { label: 'Shisha: The Facts Public Health', imageUrl: './assets/aistudio/shisha_campaign_cover.png' },
+    ],
+    metrics: [
+      { value: '330K+', label: 'Residents Served' },
+      { value: 'Culture 2020', label: 'Borough Editorial' },
+      { value: 'Mayoral', label: 'Ceremonial Suite' },
+    ],
+    tagsLine: 'Civic Campaigns · Editorial Spreads · Mayoral Collateral',
+    highlights: [
+      'Designed double-page Borough of Culture editorial features celebrating musical heritage.',
+      'Crafted ceremonial VIP invitations for the Office of the Mayor of Brent at Wembley.',
+      'Produced high-legibility public health print and environmental awareness campaigns.',
+    ],
+  },
+  {
+    id: 'luxury-brand-motorsport',
+    indexNum: '09',
+    fibonacciSpan: 'standard',
+    discipline: 'Commercial & Prestige Identity',
+    filterGroup: 'brand_motion',
+    title: 'Motorsport Network, Luxury Fleet & Packaging',
+    organisation: 'Autosport · Executive Services · MySheaButter',
+    timeframe: '2018 – 2022',
+    role: 'Marketing & Commercial Brand Designer',
+    summary:
+      'High-conversion sports marketing for Autosport & Formula 1 alongside prestige automotive brochures, luxury skincare packaging systems, and sustainable bespoke craftsmanship.',
+    imageUrl: './assets/aistudio/Blaaize_Carr-03_de6d5a0e.jpg',
+    gallerySlides: [
+      { label: 'Executive Services Prestige Fleet', imageUrl: './assets/aistudio/Blaaize_Carr-03_de6d5a0e.jpg' },
+      { label: 'Porsche GT2 Editorial Spread', imageUrl: './assets/aistudio/Blaize_Carr11_a14fa813.png' },
+      { label: 'Autosport F1 National Campaign', imageUrl: './portfolio/MSN-3.png' },
+      { label: 'MySheaButter Packaging', imageUrl: './assets/aistudio/Mysheabutter2-01_8ead0e58.jpg' },
+      { label: 'Laying to Rest Bespoke Craft', imageUrl: './assets/laying_to_rest/images/L2R2.png' },
+    ],
+    metrics: [
+      { value: 'A/B CTR+', label: 'Autosport Conversion' },
+      { value: 'Luxury Fleet', label: 'Print Brochures' },
+      { value: '3D + Print', label: 'Retail Packaging' },
+    ],
+    tagsLine: 'Prestige Print · Motorsport Conversion · Packaging Systems',
+    highlights: [
+      'Improved subscription click-through rates across Motorsport Network F1 titles via A/B creative.',
+      'Designed metallic-palette prestige fleet brochures for Executive Services London.',
+      'Engineered commercial retail packaging, POS labels, and sustainable product identities.',
     ],
   },
 ];
@@ -239,15 +395,16 @@ const EXPERIENCE_ROLES: ExperienceRole[] = [
     ],
   },
   {
-    id: 'role-dragonfly',
+    id: 'role-dewalt',
     title: 'Digital Content Executive',
     organisation: 'Dragonfly Venture / WIP (DeWalt & Stanley Workwear)',
     period: 'Aug 2022 – Oct 2022',
     location: 'St Albans, Hertfordshire',
     group: 'editorial_brand',
     bullets: [
-      'Managed digital marketing creative for globally licensed DeWalt and Stanley workwear ranges.',
-      'Produced Point-of-Sale displays, animated promotional videos, HTML emails, and pre-flighted retail packaging labels.',
+      'Managed creative elements and digital marketing execution for globally licensed brands DeWalt and Stanley workwear.',
+      'Produced retail Point-of-Sale displays, 3D animated promotional launch videos, HTML emails, and branded labels.',
+      'Pre-flighted production artwork, retouched product photography, and converted bitmap assets to clean vectors.',
     ],
   },
   {
@@ -258,8 +415,9 @@ const EXPERIENCE_ROLES: ExperienceRole[] = [
     location: 'London',
     group: 'global_civic',
     bullets: [
-      'Lead Designer for Issue 25 of On Route magazine, collaborating with accessibility auditors to deliver a fully WCAG-compliant PDF edition.',
-      'Designed TfL’s high-visibility travel pages for Metro commuter newspaper viewed by 1M+ daily Londoners.',
+      'Lead Designer for Issue 25 of On Route, TfL’s official publication for London’s Taxi and Private Hire industry.',
+      'Partnered with editorial leads and accessibility specialists to engineer a fully WCAG-compliant accessible PDF edition.',
+      'Designed TfL’s Metro commuter newspaper travel spreads viewed by hundreds of thousands of daily London riders.',
     ],
   },
   {
@@ -270,7 +428,7 @@ const EXPERIENCE_ROLES: ExperienceRole[] = [
     location: 'Watford, Hertfordshire',
     group: 'editorial_brand',
     bullets: [
-      'Designed responsive HTML email campaigns, ECE-compliant automotive product labels, and motion graphics for commercial vehicle lighting.',
+      'Designed responsive HTML email campaigns, commercial product labels, and motion graphics for automotive tech accessories.',
     ],
   },
   {
@@ -281,8 +439,8 @@ const EXPERIENCE_ROLES: ExperienceRole[] = [
     location: 'London Borough of Brent',
     group: 'global_civic',
     bullets: [
-      'Designed civic communications including Mayor of Brent ceremonial collateral, Library Services leaflets, and "Shisha: The Facts" public health campaigns.',
-      'Created spreads for Your Brent Magazine, large-format exhibition banners, and borough-wide infographics.',
+      'Designed Mayor of Brent ceremonial collateral, Library Services leaflets, and public health campaigns (Shisha: The Facts).',
+      'Created multi-page editorial spreads for Your Brent Magazine, large-format exhibition banners, and civic infographics.',
     ],
   },
   {
@@ -293,8 +451,8 @@ const EXPERIENCE_ROLES: ExperienceRole[] = [
     location: 'Richmond upon Thames, London',
     group: 'editorial_brand',
     bullets: [
-      'Produced digital advertising, motion graphics, and print subscription creative across Autosport, F1, and Motorsport.com.',
-      'Executed continuous A/B testing on digital MPUs and campaign landing assets to elevate click-through rates and paid conversions.',
+      'Produced high-conversion digital adverts, motion graphics, and print subscription collateral across international motorsport media titles.',
+      'Conducted A/B creative testing to systematically lift CTR and paid subscription conversions.',
     ],
   },
   {
@@ -303,22 +461,23 @@ const EXPERIENCE_ROLES: ExperienceRole[] = [
     organisation: 'Century One Publishing',
     period: 'May 2015 – May 2019',
     location: 'St Albans, Hertfordshire',
-    group: 'leadership',
+    group: 'editorial_brand',
     bullets: [
-      'Pioneered the UK sector’s first-ever Augmented Reality (AR) enabled membership magazine in 2018/19.',
-      'Finalist at the PPA Awards for Cover of the Year (Business, 2017) and Membership Magazine of the Year (2016).',
-      'Art-directed Geoscientist magazine for the Geological Society of London (2015–2017) and scaled social followings to 15,000+ followers.',
+      'Pioneered the UK membership & trade union sector’s first-ever Augmented Reality (AR) enabled magazine in 2018/19.',
+      'PPA Awards Finalist for Cover of the Year (2017, Geoscientist) and Membership Magazine of the Year (2016, Scope).',
+      'Art-directed Geoscientist magazine for the Geological Society of London across 28+ monthly issues (May 2015 – Dec 2017).',
+      'Founded and grew social channels to 15,000+ followers while establishing brand templates and pre-press QA.',
     ],
   },
   {
-    id: 'role-jetline',
+    id: 'role-jt-holiday',
     title: 'Web / Graphic Designer',
     organisation: 'JT Holiday Group',
     period: 'Nov 2014 – May 2015',
     location: 'London',
     group: 'editorial_brand',
     bullets: [
-      'Redesigned corporate travel websites, responsive HTML email campaigns, national press adverts, and luxury ocean cruise brochures.',
+      'Redesigned corporate travel websites, responsive HTML emails, national press adverts, and luxury holiday brochures.',
     ],
   },
 ];
@@ -327,53 +486,52 @@ const HEART_NEURO_VECTORS = [
   {
     title: 'Sensory Needs',
     desc: 'Sound, light, touch & crowd thresholds',
-    detail: 'Matches partners around explicit acoustic, lighting, and social density comfort zones before a first date ever happens.',
+    detail: 'Matches partners across acoustic, lighting, tactile, and social-density tolerances.',
   },
   {
     title: 'Neuro-Type',
     desc: 'Autism, ADHD, AuDHD, Dyspraxia, HSP',
-    detail: 'Celebrates authentic neurodivergent communication pacing without expecting neurotypical small talk or forced eye contact.',
+    detail: 'Supports explicit communication preferences without forcing neurotypical masking.',
   },
   {
     title: 'Lifestyle Choices',
     desc: 'Sensory routines & low-stress dating',
-    detail: 'Respects daily energy spoons, recovery windows, and low-friction scheduling habits.',
+    detail: 'Aligns recovery needs, daily rhythm, and quiet parallel-play meetup pacing.',
   },
   {
     title: 'Entertainment',
     desc: 'Special interests, hyperfixations & arts',
-    detail: 'Connects members through genuine deep passions and shared creative or analytical obsessions.',
+    detail: 'Celebrates deep-dive passions and shared curiosity over generic small talk.',
   },
   {
     title: 'Music Tastes',
     desc: 'Auditory comforts & acoustic pacing',
-    detail: 'Surfaces shared sonic landscapes—from quiet ambient sanctuaries to trusted live gigs.',
+    detail: 'Curates compatible soundscapes and concert/venue volume boundaries.',
   },
   {
     title: 'Dietary Needs',
     desc: 'Sensory food textures & comfort foods',
-    detail: 'Removes awkward dining anxiety by aligning texture preferences, safe foods, and non-food parallel dates.',
+    detail: 'Respects safe foods, texture sensitivities, and thoughtful restaurant selection.',
   },
   {
     title: 'Cultural Roots',
     desc: 'Shared traditions & background',
-    detail: 'Honours intersectional cultural identity alongside neurodivergent lived experience.',
+    detail: 'Honours family rhythms, cultural nuance, and lived community values.',
   },
   {
     title: 'Core Values',
     desc: 'Zero masking & mutual emotional safety',
-    detail: 'Code-enforced 60-minute date boundaries and transparent check-ins protect emotional stamina.',
+    detail: 'Prioritises direct kindness, clear boundaries, and authentic long-term trust.',
   },
 ];
 
 const KEY_ACHIEVEMENTS = [
-  'Leading product design & development of Heart Neuro (heartneuro.love) — an AI-powered neurodivergent dating app matching singles on sensory needs, neuro-type, lifestyle, and values.',
-  'Pioneered the sector’s first-ever Augmented Reality (AR) enabled membership & trade union publication in 2018/19 (Century One Publishing).',
-  'Recognized as a Finalist at the prestigious PPA Awards for Cover of the Year (Business, 2017) and Membership Magazine of the Year (2016).',
-  'Coordinated and designed digital assets for high-profile events attended by members of the Royal Family and Commonwealth High Commissioners.',
-  'Delivered email marketing campaigns consistently achieving 45% open rates through rigorous UX visual design and responsive HTML.',
-  'Increased client campaign engagement by up to 45% and scaled digital social audiences to 15,000+ active followers.',
-  "Spearheaded public sector WCAG accessibility compliance for Transport for London's On Route magazine (Issue 25) and Metro commuter travel feature.",
+  'Leading product design & development of Heart Neuro (heartneuro.love) — AI neurodivergent platform pairing by sensory thresholds and core values.',
+  'Pioneered the UK membership & trade union sector’s first Augmented Reality (AR) enabled print publication (Century One / BDA, 2018/19).',
+  'Two-time PPA Awards Finalist: Cover of the Year (Business, 2017 · Geoscientist) and Membership Magazine of the Year (2016 · Scope).',
+  'Crafted digital visual assets for Commonwealth Secretariat summits attended by members of the Royal Family and High Commissioners.',
+  'Delivered responsive HTML email campaigns consistently achieving 45% open rates and scaled audiences to 15,000+ followers.',
+  'Spearheaded public-sector WCAG accessibility compliance for Transport for London’s On Route (Issue 25) and Metro commuter spreads.',
 ];
 
 const RevealBlock: React.FC<{
@@ -391,31 +549,36 @@ const RevealBlock: React.FC<{
       return;
     }
     const el = ref.current;
-    if (!el || typeof IntersectionObserver === 'undefined') {
-      setVisible(true);
-      return;
-    }
-    const obs = new IntersectionObserver(
+    if (!el) return;
+
+    const observer = new IntersectionObserver(
       entries => {
-        if (entries.some(e => e.isIntersecting)) {
-          setVisible(true);
-          obs.disconnect();
-        }
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            setVisible(true);
+            observer.disconnect();
+          }
+        });
       },
-      { threshold: 0.08, rootMargin: '0px 0px -30px 0px' }
+      { threshold: 0.08, rootMargin: '0px 0px -28px 0px' }
     );
-    obs.observe(el);
-    return () => obs.disconnect();
+
+    observer.observe(el);
+    return () => observer.disconnect();
   }, [reducedMotion]);
 
   return (
     <div
       ref={ref}
-      style={{
-        transitionDelay: reducedMotion ? '0ms' : `${delayMs}ms`,
-        transitionTimingFunction: 'cubic-bezier(0.16, 1, 0.3, 1)',
-      }}
-      className={`cv-reveal-item transition-[opacity,transform] duration-700 ${
+      style={
+        reducedMotion
+          ? undefined
+          : {
+              transitionDelay: `${delayMs}ms`,
+              transitionTimingFunction: 'cubic-bezier(0.16, 1, 0.3, 1)',
+            }
+      }
+      className={`cv-reveal-item transition-all duration-700 ${
         visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'
       } ${className}`}
     >
@@ -429,27 +592,31 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
   reducedMotion = false,
 }) => {
   const [qrCodeUrl, setQrCodeUrl] = useState<string>('');
-  const [scrollProgress, setScrollProgress] = useState<number>(0);
-  const [qrTilt, setQrTilt] = useState<{ rx: number; ry: number }>({ rx: 0, ry: 0 });
+  const [heroMotionHovered, setHeroMotionHovered] = useState<boolean>(false);
+  const [heroStageTab, setHeroStageTab] = useState<'motion' | 'qr'>('motion');
+  const [chromaUnlockedAll, setChromaUnlockedAll] = useState<boolean>(false);
   const [activeWorkFilter, setActiveWorkFilter] = useState<
-    'all' | 'product_ar' | 'global_civic' | 'editorial_brand'
+    'all' | 'product_ar' | 'global_civic' | 'editorial_ppa' | 'brand_motion'
   >('all');
   const [activeRoleFilter, setActiveRoleFilter] = useState<
     'all' | 'leadership' | 'global_civic' | 'editorial_brand'
   >('all');
-  const [selectedVectorIdx, setSelectedVectorIdx] = useState<number>(0);
   const [expandedRoles, setExpandedRoles] = useState<Record<string, boolean>>({
     'role-heart-neuro': true,
     'role-commonwealth': true,
+    'role-century-one': true,
   });
   const [activeCaseStudy, setActiveCaseStudy] = useState<FeaturedCaseStudy | null>(null);
+  const [activeSlideIdx, setActiveSlideIdx] = useState<number>(0);
   const [copiedField, setCopiedField] = useState<'email' | 'phone' | null>(null);
+  const [selectedVectorIdx, setSelectedVectorIdx] = useState<number>(0);
+  const [scrollProgress, setScrollProgress] = useState<number>(0);
+  const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     QRCode.toDataURL('https://jonnycoke.com/', {
-      errorCorrectionLevel: 'H',
+      width: 240,
       margin: 1,
-      width: 360,
       color: {
         dark: '#0f172a',
         light: '#ffffff',
@@ -460,22 +627,46 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
   }, []);
 
   useEffect(() => {
-    const handleScroll = () => {
-      const doc = document.documentElement;
-      const max = Math.max(1, doc.scrollHeight - window.innerHeight);
-      setScrollProgress(Math.min(1, Math.max(0, window.scrollY / max)));
+    const onScroll = () => {
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? Math.min(1, Math.max(0, window.scrollY / docHeight)) : 0;
+      setScrollProgress(pct);
     };
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
-    return () => window.removeEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  useEffect(() => {
+    if (!activeCaseStudy) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setActiveCaseStudy(null);
+      } else if (e.key === 'ArrowRight') {
+        const idx = FEATURED_CASE_STUDIES.findIndex(s => s.id === activeCaseStudy.id);
+        const next = FEATURED_CASE_STUDIES[(idx + 1) % FEATURED_CASE_STUDIES.length];
+        setActiveCaseStudy(next);
+        setActiveSlideIdx(0);
+      } else if (e.key === 'ArrowLeft') {
+        const idx = FEATURED_CASE_STUDIES.findIndex(s => s.id === activeCaseStudy.id);
+        const prev =
+          FEATURED_CASE_STUDIES[(idx - 1 + FEATURED_CASE_STUDIES.length) % FEATURED_CASE_STUDIES.length];
+        setActiveCaseStudy(prev);
+        setActiveSlideIdx(0);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activeCaseStudy]);
+
+  const handleOpenStudy = (study: FeaturedCaseStudy) => {
+    setActiveCaseStudy(study);
+    setActiveSlideIdx(0);
+  };
+
   const handleCopy = (field: 'email' | 'phone', val: string) => {
-    try {
-      navigator.clipboard.writeText(val);
-      setCopiedField(field);
-      setTimeout(() => setCopiedField(null), 1800);
-    } catch {}
+    navigator.clipboard?.writeText(val).catch(() => {});
+    setCopiedField(field);
+    window.setTimeout(() => setCopiedField(null), 2000);
   };
 
   const scrollToSection = (id: string) => {
@@ -495,69 +686,95 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
       ? EXPERIENCE_ROLES
       : EXPERIENCE_ROLES.filter(r => r.group === activeRoleFilter);
 
+  const getFibonacciGridClass = (study: FeaturedCaseStudy, index: number) => {
+    if (activeWorkFilter !== 'all') {
+      if (filteredStudies.length === 1) return 'lg:col-span-13';
+      if (filteredStudies.length === 3) {
+        return index === 1 ? 'lg:col-span-5' : 'lg:col-span-4';
+      }
+      return index % 2 === 0 ? 'lg:col-span-8' : 'lg:col-span-5';
+    }
+    if (index === 0) return 'lg:col-span-8';
+    if (index === 1) return 'lg:col-span-5';
+    if (index === 2) return 'lg:col-span-4';
+    if (index === 3) return 'lg:col-span-5';
+    if (index === 4) return 'lg:col-span-4';
+    if (index === 5) return 'lg:col-span-8';
+    if (index === 6) return 'lg:col-span-5';
+    if (index === 7) return 'lg:col-span-5';
+    return 'lg:col-span-8';
+  };
+
   return (
     <div
       onClickCapture={() => onRegisterClick()}
-      className="min-h-screen bg-white text-[#0f172a] font-sans-clean antialiased selection:bg-[#0284c7]/15 selection:text-[#0f172a] relative"
+      className="min-h-screen bg-white text-[#0f172a] font-sans-clean antialiased selection:bg-[#be123c]/15 selection:text-[#0f172a] relative overflow-x-hidden"
     >
       {/* Subtle Top Scroll Progress Hairline */}
       <div className="fixed top-0 left-0 right-0 h-[2px] z-50 bg-slate-100 pointer-events-none">
         <div
-          className="h-full origin-left bg-gradient-to-r from-[#0284c7] via-[#0f172a] to-[#be123c] transition-transform duration-100"
+          className="h-full origin-left bg-gradient-to-r from-[#0f172a] via-[#be123c] to-[#0284c7] transition-transform duration-150"
           style={{ transform: `scaleX(${scrollProgress})` }}
         />
       </div>
 
-      {/* CLEAN 3-ZONE LUXURY TOP BAR */}
-      <header className="sticky top-0 z-40 bg-white/92 backdrop-blur-xl border-b border-slate-200/80">
-        <div className="max-w-6xl mx-auto px-5 sm:px-8 lg:px-12 h-20 flex items-center justify-between gap-8">
-          {/* Zone 1: Brand Wordmark */}
+      {/* 3-ZONE LUXURY EDITORIAL TOP BAR — LOGO TOP LEFT, NAVIGATION & ACTION TOP RIGHT */}
+      <header className="sticky top-0 z-40 bg-white/94 backdrop-blur-xl border-b border-slate-200/80">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 h-20 flex items-center justify-between gap-8">
+          {/* Zone 1 (Top Left): Brand Logo + Wordmark */}
           <button
             type="button"
             onClick={() => window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' })}
-            className="font-editorial text-xl sm:text-2xl font-semibold tracking-tight text-[#0f172a] whitespace-nowrap shrink-0 cursor-pointer hover:opacity-80 transition-opacity"
+            className="group flex items-center gap-3.5 text-left whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#0284c7]"
           >
-            Jonathan Coke
+            <img
+              src="./image.png?v=3"
+              alt="Jonathan Coke Monogram"
+              className="w-7 h-9 object-contain transition-all duration-500 grayscale group-hover:grayscale-0"
+              referrerPolicy="no-referrer"
+            />
+            <span className="text-lg sm:text-xl font-extrabold tracking-tight text-[#0f172a] whitespace-nowrap shrink-0">
+              Jonathan Coke
+            </span>
           </button>
 
-          {/* Zone 2: 4 Clean Single-Line Nav Links */}
-          <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-slate-600">
-            <button
-              type="button"
-              onClick={() => scrollToSection('cv-selected-works')}
-              className="relative py-1 whitespace-nowrap shrink-0 hover:text-[#0f172a] transition-colors after:content-[''] after:absolute after:left-0 after:bottom-0 after:h-[1px] after:w-0 after:bg-[#0284c7] hover:after:w-full after:transition-all after:duration-200 cursor-pointer"
-            >
-              Selected Work
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollToSection('cv-heart-neuro')}
-              className="relative py-1 whitespace-nowrap shrink-0 hover:text-[#0f172a] transition-colors after:content-[''] after:absolute after:left-0 after:bottom-0 after:h-[1px] after:w-0 after:bg-[#be123c] hover:after:w-full after:transition-all after:duration-200 cursor-pointer"
-            >
-              Heart Neuro
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollToSection('cv-experience')}
-              className="relative py-1 whitespace-nowrap shrink-0 hover:text-[#0f172a] transition-colors after:content-[''] after:absolute after:left-0 after:bottom-0 after:h-[1px] after:w-0 after:bg-[#0284c7] hover:after:w-full after:transition-all after:duration-200 cursor-pointer"
-            >
-              Experience
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollToSection('cv-capabilities')}
-              className="relative py-1 whitespace-nowrap shrink-0 hover:text-[#0f172a] transition-colors after:content-[''] after:absolute after:left-0 after:bottom-0 after:h-[1px] after:w-0 after:bg-[#0284c7] hover:after:w-full after:transition-all after:duration-200 cursor-pointer"
-            >
-              Capabilities
-            </button>
-          </nav>
+          {/* Top Right Cluster: Zone 2 (Nav Links) + Zone 3 (Primary CTA) */}
+          <div className="flex items-center gap-8 ml-auto shrink-0">
+            <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600">
+              <button
+                type="button"
+                onClick={() => scrollToSection('cv-selected-works')}
+                className="relative py-1 whitespace-nowrap shrink-0 hover:text-[#0f172a] transition-colors after:content-[''] after:absolute after:left-0 after:bottom-0 after:h-[1.5px] after:w-0 after:bg-[#be123c] hover:after:w-full after:transition-all after:duration-200 cursor-pointer"
+              >
+                Selected Work
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollToSection('cv-heart-neuro')}
+                className="relative py-1 whitespace-nowrap shrink-0 hover:text-[#0f172a] transition-colors after:content-[''] after:absolute after:left-0 after:bottom-0 after:h-[1.5px] after:w-0 after:bg-[#be123c] hover:after:w-full after:transition-all after:duration-200 cursor-pointer"
+              >
+                Heart Neuro
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollToSection('cv-dossier')}
+                className="relative py-1 whitespace-nowrap shrink-0 hover:text-[#0f172a] transition-colors after:content-[''] after:absolute after:left-0 after:bottom-0 after:h-[1.5px] after:w-0 after:bg-[#0284c7] hover:after:w-full after:transition-all after:duration-200 cursor-pointer"
+              >
+                Curriculum Vitae
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollToSection('cv-capabilities')}
+                className="relative py-1 whitespace-nowrap shrink-0 hover:text-[#0f172a] transition-colors after:content-[''] after:absolute after:left-0 after:bottom-0 after:h-[1.5px] after:w-0 after:bg-[#0284c7] hover:after:w-full after:transition-all after:duration-200 cursor-pointer"
+              >
+                Credentials
+              </button>
+            </nav>
 
-          {/* Zone 3: 1 Primary CTA */}
-          <div className="shrink-0">
             <a
               href="./assets/aistudio/JONNY_COKE_-_CV_ec387706.pdf"
               download="JONNY_COKE_CV.pdf"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#0f172a] hover:bg-[#0284c7] text-white text-xs font-semibold tracking-wide transition-colors duration-200 whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#0f172a] hover:bg-[#be123c] text-white text-xs font-semibold tracking-wide transition-colors duration-300 whitespace-nowrap shrink-0"
             >
               <Download className="w-3.5 h-3.5" />
               <span>Download CV</span>
@@ -566,197 +783,380 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-5 sm:px-8 lg:px-12">
-        {/* SECTION 1: EDITORIAL HERO SPLIT MIRRORING CV PAGE 1 */}
-        <section className="pt-14 sm:pt-20 pb-14 sm:pb-20 border-b border-slate-200">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
-            {/* Left Identity & Editorial Summary */}
-            <div className="lg:col-span-8 flex flex-col justify-between space-y-8">
-              <div className="space-y-6">
-                <div className="flex flex-col sm:flex-row sm:items-center gap-6">
-                  {/* Signature Crimson Portrait from CV Page 1 */}
-                  <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden border-[3px] border-rose-200 shadow-sm shrink-0 bg-[#be123c] transition-transform duration-500 hover:scale-105">
-                    <img
-                      src="./assets/cv/cv_img_9.jpg"
-                      alt="Jonathan Coke editorial portrait"
-                      className="w-full h-full object-cover"
-                      referrerPolicy="no-referrer"
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <p className="text-xs font-medium tracking-[0.14em] uppercase text-[#0284c7]">
-                      Senior Graphic &amp; Digital Designer · Accessibility &amp; Motion Specialist
-                    </p>
-                    <h1
-                      style={{ textWrap: 'balance' }}
-                      className="font-editorial text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight text-[#0f172a] leading-[1.06]"
-                    >
-                      Jonathan Coke
-                    </h1>
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm text-slate-500 pt-1">
-                      <span className="inline-flex items-center gap-1.5 text-slate-600">
-                        <MapPin className="w-3.5 h-3.5 text-slate-400" />
-                        Wembley, London, United Kingdom
-                      </span>
-                      <span aria-hidden="true" className="text-slate-300">·</span>
-                      <a
-                        href="https://heartneuro.love"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="font-semibold text-[#be123c] hover:underline"
-                      >
-                        heartneuro.love
-                      </a>
-                      <span aria-hidden="true" className="text-slate-300">·</span>
-                      <a
-                        href="https://jonnycoke.com/"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="font-medium text-slate-700 hover:text-[#0284c7] transition-colors"
-                      >
-                        jonnycoke.com
-                      </a>
-                    </div>
-                  </div>
-                </div>
-
-                <p className="text-base sm:text-lg text-slate-600 leading-[1.75] max-w-3xl font-normal">
-                  Senior Graphic &amp; Digital Designer with 25+ years of experience delivering high-impact creative
-                  systems across digital, print, and motion platforms for global institutions including the{' '}
-                  <span className="text-[#0f172a] font-medium">Commonwealth Secretariat</span>,{' '}
-                  <span className="text-[#0f172a] font-medium">Transport for London</span>,{' '}
-                  <span className="text-[#0f172a] font-medium">DeWalt &amp; Stanley</span>, and the{' '}
-                  <span className="text-[#0f172a] font-medium">Geological Society of London</span>. Currently leading
-                  product architecture for <span className="text-[#be123c] font-medium">Heart Neuro</span>, and pioneer
-                  of the sector’s first-ever Augmented Reality membership publication.
-                </p>
-              </div>
-
-              {/* Action Row & Quick Copy Contacts */}
-              <div className="flex flex-wrap items-center gap-4 pt-2">
-                <button
-                  type="button"
-                  onClick={() => scrollToSection('cv-selected-works')}
-                  className="px-6 py-3 rounded-lg bg-[#0f172a] hover:bg-[#0284c7] text-white text-sm font-semibold inline-flex items-center gap-2 transition-colors duration-200 cursor-pointer"
-                >
-                  <span>Explore Selected Works</span>
-                  <ArrowUpRight className="w-4 h-4" />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleCopy('email', 'info@jonnycoke.com')}
-                  className="px-4 py-3 rounded-lg border border-slate-200 hover:border-slate-400 bg-white text-slate-700 text-xs font-medium inline-flex items-center gap-2 transition-colors cursor-pointer"
-                >
-                  {copiedField === 'email' ? (
-                    <Check className="w-3.5 h-3.5 text-emerald-600" />
-                  ) : (
-                    <Mail className="w-3.5 h-3.5 text-[#0284c7]" />
-                  )}
-                  <span>{copiedField === 'email' ? 'Copied info@jonnycoke.com' : 'info@jonnycoke.com'}</span>
-                  <Copy className="w-3 h-3 text-slate-400" />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleCopy('phone', '07886 006469')}
-                  className="px-4 py-3 rounded-lg border border-slate-200 hover:border-slate-400 bg-white text-slate-700 text-xs font-medium inline-flex items-center gap-2 transition-colors cursor-pointer tabular-nums"
-                >
-                  {copiedField === 'phone' ? (
-                    <Check className="w-3.5 h-3.5 text-emerald-600" />
-                  ) : (
-                    <Phone className="w-3.5 h-3.5 text-slate-500" />
-                  )}
-                  <span>{copiedField === 'phone' ? 'Copied 07886 006469' : '07886 006469'}</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Right Column: Matching-Height 3D AR Experience QR Card */}
-            <div className="lg:col-span-4 flex">
-              <div
-                onPointerMove={e => {
-                  if (reducedMotion) return;
-                  const rect = e.currentTarget.getBoundingClientRect();
-                  const nx = (e.clientX - rect.left) / rect.width - 0.5;
-                  const ny = (e.clientY - rect.top) / rect.height - 0.5;
-                  setQrTilt({ rx: -ny * 7, ry: nx * 7 });
-                }}
-                onPointerLeave={() => setQrTilt({ rx: 0, ry: 0 })}
-                style={{
-                  transform: reducedMotion
-                    ? undefined
-                    : `perspective(800px) rotateX(${qrTilt.rx}deg) rotateY(${qrTilt.ry}deg)`,
-                }}
-                className="w-full rounded-2xl border border-slate-200 bg-[#FAFAFB] p-8 flex flex-col items-center justify-center text-center transition-transform duration-300 ease-out"
-              >
-                <div className="p-3 bg-white rounded-xl border border-slate-200 shadow-xs mb-5 relative">
-                  {qrCodeUrl ? (
-                    <img
-                      src={qrCodeUrl}
-                      alt="QR Code for Jonathan Coke 3D AR Experience"
-                      className="w-36 h-36 object-contain"
-                    />
-                  ) : (
-                    <div className="w-36 h-36 bg-slate-100 rounded-lg animate-pulse" />
-                  )}
-                </div>
-                <div className="text-sm font-semibold text-[#0284c7] tracking-tight">
-                  3D AR Experience
-                </div>
-                <p className="text-xs text-slate-500 mt-1">
-                  Scan with Phone · jonnycoke.com
-                </p>
-                <button
-                  type="button"
-                  onClick={() => scrollToSection('cv-selected-works')}
-                  className="mt-5 text-xs font-medium text-slate-600 hover:text-[#0f172a] inline-flex items-center gap-1 border-b border-slate-300 pb-0.5 transition-colors cursor-pointer"
-                >
-                  <span>Inspect AR Case Study</span>
-                  <ArrowUpRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* FULL-WIDTH 4-COLUMN METRIC STRIP BELOW HERO SPLIT */}
-          <div className="mt-14 grid grid-cols-2 lg:grid-cols-4 border border-slate-200 rounded-2xl bg-[#FAFAFB] divide-y lg:divide-y-0 lg:divide-x divide-slate-200 overflow-hidden">
-            {[
-              { value: '25+ YRS', label: 'Graphic & Digital Design' },
-              { value: '45%', label: 'Email Open Rates & Uplift' },
-              { value: '15K+', label: 'Digital Audience Scaled' },
-              { value: '1st in Sector', label: 'Augmented Reality Print' },
-            ].map((stat, i) => (
-              <div
-                key={stat.label}
-                className={`p-6 sm:p-7 transition-colors hover:bg-white ${
-                  i % 2 === 1 ? 'border-l border-slate-200 lg:border-l' : ''
+      <main>
+        {/* SECTION 1A: 4K CINEMATIC HERO IMAGE AT THE VERY TOP OF THE CONTENT */}
+        <section
+          onMouseEnter={() => setHeroMotionHovered(true)}
+          onMouseLeave={() => setHeroMotionHovered(false)}
+          className="bg-white pt-6 sm:pt-10 pb-10 sm:pb-14"
+        >
+          <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
+            <div className="group/hero relative rounded-2xl overflow-hidden border border-slate-200 bg-slate-900 aspect-[16/10] sm:aspect-[16/9] lg:aspect-[21/9] min-h-[380px] sm:min-h-[460px] lg:min-h-[540px] flex flex-col justify-end">
+              {/* 4K Cinematic Studio Exhibition Hero Photography — Monochrome Slate at Rest -> Full Studio Colour on Hover */}
+              <img
+                src={heroAtelierImg}
+                alt="Jonathan Coke minimalist London editorial design and art direction atelier"
+                className={`absolute inset-0 w-full h-full object-cover object-center transition-all duration-1000 ease-out group-hover/hero:scale-[1.025] ${
+                  chromaUnlockedAll || heroMotionHovered
+                    ? 'grayscale-0 contrast-105 brightness-100'
+                    : 'grayscale contrast-[1.08] brightness-[0.98]'
                 }`}
+                referrerPolicy="no-referrer"
+              />
+
+              {/* Subtle Fibonacci Golden Spiral Architectural Overlay */}
+              <svg
+                viewBox="0 0 1300 600"
+                fill="none"
+                className={`absolute inset-0 w-full h-full pointer-events-none select-none transition-opacity duration-700 ${
+                  chromaUnlockedAll || heroMotionHovered ? 'opacity-45' : 'opacity-25'
+                }`}
+                aria-hidden="true"
               >
-                <div className="text-2xl sm:text-3xl font-bold tracking-tight text-[#0f172a] tabular-nums">
-                  {stat.value}
-                </div>
-                <div className="text-xs sm:text-sm text-slate-500 mt-1.5">{stat.label}</div>
+                <line x1="803" y1="0" x2="803" y2="600" stroke="#ffffff" strokeOpacity="0.35" strokeWidth="1" />
+                <line x1="803" y1="371" x2="1300" y2="371" stroke="#ffffff" strokeOpacity="0.35" strokeWidth="1" />
+                <path
+                  d="M 803 600 A 600 600 0 0 1 203 0 M 803 0 A 371 371 0 0 1 1174 371 A 229 229 0 0 1 945 600 A 142 142 0 0 1 803 458"
+                  stroke={chromaUnlockedAll || heroMotionHovered ? '#fb7185' : '#ffffff'}
+                  strokeOpacity={chromaUnlockedAll || heroMotionHovered ? '0.45' : '0.3'}
+                  strokeWidth="1.25"
+                />
+              </svg>
+
+              {/* Measured Scrim for WCAG AA/AAA Contrast Across All Luminance Frames */}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/10 pointer-events-none" />
+              <div className="absolute inset-0 bg-gradient-to-r from-black/65 via-black/20 to-transparent pointer-events-none" />
+
+              {/* Top Editorial Line inside 4K Frame */}
+              <div className="absolute top-5 left-6 right-6 sm:top-7 sm:left-10 sm:right-10 flex items-center justify-between gap-4 text-xs text-white/90">
+                <span className="font-medium tracking-[0.16em] uppercase">
+                  London Atelier · Senior Graphic &amp; Digital Design
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setChromaUnlockedAll(prev => !prev)}
+                  className="inline-flex items-center gap-1.5 font-semibold text-white/90 hover:text-white transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <Palette className="w-3.5 h-3.5" />
+                  <span>{chromaUnlockedAll ? 'Greyscale View' : 'Reveal All Colour'}</span>
+                </button>
               </div>
-            ))}
+
+              {/* Bottom Typographic Focal Anchor inside 4K Hero */}
+              <div className="relative z-10 p-6 sm:p-10 lg:p-12 flex flex-col lg:flex-row lg:items-end justify-between gap-8">
+                <div className="max-w-3xl space-y-4">
+                  <p className="text-xs sm:text-sm font-medium text-slate-200 tracking-wide">
+                    2x PPA Awards Finalist · Commonwealth Secretariat · Transport for London · Heart Neuro
+                  </p>
+                  <h1
+                    style={{ textWrap: 'balance' }}
+                    className="text-3xl sm:text-5xl lg:text-[4rem] font-extrabold tracking-[-0.035em] text-white leading-[1.02]"
+                  >
+                    Visual Systems,{' '}
+                    <span className="font-editorial italic font-semibold text-slate-200">
+                      Spatial Craft
+                    </span>{' '}
+                    &amp; Accessible Design.
+                  </h1>
+                  <p className="text-sm sm:text-base text-slate-200/95 leading-relaxed max-w-2xl font-normal">
+                    Twenty-five years of editorial art direction, WCAG-engineered digital publishing, 3D motion,
+                    and the UK membership sector’s first Augmented Reality magazine.
+                  </p>
+                </div>
+
+                {/* Single Primary Focal CTA + Secondary Exhibition Action */}
+                <div className="flex flex-wrap items-center gap-3 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => scrollToSection('cv-selected-works')}
+                    className="px-6 py-3.5 rounded-xl bg-white hover:bg-[#be123c] text-[#0f172a] hover:text-white text-sm font-semibold inline-flex items-center gap-2 transition-colors duration-300 cursor-pointer whitespace-nowrap"
+                  >
+                    <span>Explore Selected Work</span>
+                    <ArrowUpRight className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleOpenStudy(FEATURED_CASE_STUDIES[0])}
+                    className="px-5 py-3.5 rounded-xl bg-black/45 hover:bg-black/75 border border-white/30 text-white text-sm font-medium inline-flex items-center gap-2 backdrop-blur-md transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    <Play className="w-3.5 h-3.5 fill-current" />
+                    <span>AR Showreel</span>
+                  </button>
+                </div>
+              </div>
+            </div>
           </div>
         </section>
 
-        {/* SUBTLE EDITORIAL MARQUEE DIVIDER */}
-        <div className="py-5 border-b border-slate-200 overflow-hidden select-none" aria-hidden="true">
+        {/* SECTION 1B: SEAMLESS CV EXTENSION MASTHEAD & ANIMATED MONOGRAM MOTION STAGE (8 : 5 FIBONACCI SPLIT) */}
+        <section
+          onMouseEnter={() => setHeroMotionHovered(true)}
+          onMouseLeave={() => setHeroMotionHovered(false)}
+          className="relative border-b border-slate-200 bg-white overflow-hidden"
+        >
+          {/* Subtle White-Studio Monogram Animation Loop behind Masthead */}
+          <div className="absolute inset-0 pointer-events-none select-none overflow-hidden" aria-hidden="true">
+            <video
+              src="./assets/aistudio/background-loop_61a5c01d.mp4"
+              autoPlay
+              loop
+              muted
+              playsInline
+              className={`w-full h-full object-cover transition-all duration-1000 ease-out ${
+                chromaUnlockedAll || heroMotionHovered
+                  ? 'opacity-[0.14] grayscale-0 contrast-105'
+                  : 'opacity-[0.08] grayscale contrast-125'
+              }`}
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-white via-white/90 to-white/75" />
+            <div className="absolute inset-0 bg-gradient-to-b from-white via-transparent to-white" />
+          </div>
+
+          <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-12 sm:py-16">
+            <div className="grid grid-cols-1 lg:grid-cols-13 gap-10 lg:gap-12 items-stretch">
+              {/* Fibonacci 8 Columns: Exact CV Page 1 Profile Family Block */}
+              <div className="lg:col-span-8 flex flex-col justify-between space-y-8">
+                <div className="space-y-6">
+                  {/* Editorial Profile Bar matching CV Page 1 */}
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-5">
+                    <div
+                      className={`w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden border transition-all duration-700 shrink-0 ${
+                        chromaUnlockedAll || heroMotionHovered
+                          ? 'border-rose-300 bg-[#be123c] grayscale-0 scale-[1.03]'
+                          : 'border-slate-300 bg-slate-200 grayscale'
+                      }`}
+                    >
+                      <img
+                        src="./assets/cv/cv_img_9.jpg"
+                        alt="Jonathan Coke portrait"
+                        className="w-full h-full object-cover"
+                        referrerPolicy="no-referrer"
+                      />
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0f172a]">
+                        Jonathan Coke
+                      </h2>
+                      <p
+                        className={`text-xs sm:text-sm font-semibold transition-colors duration-500 ${
+                          chromaUnlockedAll || heroMotionHovered ? 'text-[#0284c7]' : 'text-slate-600'
+                        }`}
+                      >
+                        Senior Graphic &amp; Digital Designer | Accessibility &amp; Motion Specialist
+                      </p>
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm text-slate-600">
+                        <span className="inline-flex items-center gap-1.5">
+                          <MapPin className="w-3.5 h-3.5 text-slate-400" />
+                          Wembley, London, United Kingdom
+                        </span>
+                        <span aria-hidden="true" className="text-slate-300">·</span>
+                        <a
+                          href="https://heartneuro.love"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={`font-semibold transition-colors ${
+                            chromaUnlockedAll || heroMotionHovered ? 'text-[#be123c]' : 'text-slate-700'
+                          } hover:underline`}
+                        >
+                          heartneuro.love
+                        </a>
+                        <span aria-hidden="true" className="text-slate-300">·</span>
+                        <a
+                          href="https://jonnycoke.com/"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-medium text-slate-700 hover:text-[#0284c7] transition-colors"
+                        >
+                          jonnycoke.com
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+
+                  <p className="text-sm sm:text-base text-slate-600 leading-[1.75] max-w-3xl font-normal">
+                    Currently leading product design and development for{' '}
+                    <span className="text-[#0f172a] font-semibold">Heart Neuro</span> (Jun 2026 – Present), an
+                    AI-driven neurodivergent dating platform pairing members across eight sensory and compatibility
+                    vectors. Proven track record across the{' '}
+                    <span className="text-[#0f172a] font-semibold">Commonwealth Secretariat</span>,{' '}
+                    <span className="text-[#0f172a] font-semibold">Transport for London</span>,{' '}
+                    <span className="text-[#0f172a] font-semibold">DeWalt &amp; Stanley</span>,{' '}
+                    <span className="text-[#0f172a] font-semibold">Motorsport Network</span>, and{' '}
+                    <span className="text-[#0f172a] font-semibold">Brent Council</span>.
+                  </p>
+                </div>
+
+                {/* Clickable Recruiter Action & Direct Copy Row */}
+                <div className="flex flex-wrap items-center gap-3 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => scrollToSection('cv-dossier')}
+                    className="px-5 py-3 rounded-xl border border-slate-200 bg-white hover:border-[#0284c7] text-[#0f172a] text-xs sm:text-sm font-semibold inline-flex items-center gap-2 transition-colors duration-200 cursor-pointer"
+                  >
+                    <FileText className="w-4 h-4 text-slate-500" />
+                    <span>Jump to Interactive CV</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleCopy('email', 'info@jonnycoke.com')}
+                    className="px-4 py-3 rounded-xl border border-slate-200 bg-[#F8FAFC] hover:bg-white hover:border-slate-400 text-slate-700 text-xs font-medium inline-flex items-center gap-2 transition-colors cursor-pointer"
+                  >
+                    {copiedField === 'email' ? (
+                      <Check className="w-3.5 h-3.5 text-emerald-600" />
+                    ) : (
+                      <Mail className="w-3.5 h-3.5 text-slate-500" />
+                    )}
+                    <span>{copiedField === 'email' ? 'Copied Email' : 'info@jonnycoke.com'}</span>
+                    <Copy className="w-3 h-3 text-slate-400" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleCopy('phone', '07886 006469')}
+                    className="px-4 py-3 rounded-xl border border-slate-200 bg-[#F8FAFC] hover:bg-white hover:border-slate-400 text-slate-700 text-xs font-medium inline-flex items-center gap-2 transition-colors cursor-pointer tabular-nums"
+                  >
+                    {copiedField === 'phone' ? (
+                      <Check className="w-3.5 h-3.5 text-emerald-600" />
+                    ) : (
+                      <Phone className="w-3.5 h-3.5 text-slate-500" />
+                    )}
+                    <span>{copiedField === 'phone' ? 'Copied' : '07886 006469'}</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Fibonacci 5 Columns: Signature Animated Motion Reel & CV Page 1 AR QR Plate */}
+              <div className="lg:col-span-5 flex">
+                <div className="group/stage w-full rounded-2xl border border-slate-200 bg-[#F6F7F9] hover:bg-white transition-colors duration-500 p-5 sm:p-6 flex flex-col justify-between gap-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-mono text-slate-500 tabular-nums">
+                      φ 1 : 1.618 · Monogram &amp; AR
+                    </span>
+                    <div className="flex items-center gap-1 p-1 rounded-lg bg-white border border-slate-200">
+                      <button
+                        type="button"
+                        onClick={() => setHeroStageTab('motion')}
+                        className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                          heroStageTab === 'motion'
+                            ? 'bg-[#0f172a] text-white'
+                            : 'text-slate-600 hover:text-[#0f172a]'
+                        }`}
+                      >
+                        Identity Film
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setHeroStageTab('qr')}
+                        className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap inline-flex items-center gap-1 ${
+                          heroStageTab === 'qr'
+                            ? 'bg-[#0f172a] text-white'
+                            : 'text-slate-600 hover:text-[#0f172a]'
+                        }`}
+                      >
+                        <QrCode className="w-3 h-3" />
+                        <span>AR QR</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {heroStageTab === 'motion' ? (
+                    <button
+                      type="button"
+                      onClick={() => handleOpenStudy(FEATURED_CASE_STUDIES[0])}
+                      className="relative flex-1 min-h-[210px] rounded-xl overflow-hidden border border-slate-200 bg-white text-left cursor-pointer group/video focus-visible:outline-2 focus-visible:outline-[#0284c7]"
+                    >
+                      <video
+                        src="./assets/aistudio/background-loop_61a5c01d.mp4"
+                        autoPlay
+                        loop
+                        muted
+                        playsInline
+                        className={`w-full h-full object-cover transition-all duration-700 ease-out group-hover/video:scale-[1.03] ${
+                          chromaUnlockedAll ? 'grayscale-0' : 'grayscale group-hover/stage:grayscale-0 group-hover/video:grayscale-0'
+                        }`}
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent opacity-80 group-hover/video:opacity-90 transition-opacity" />
+                      <div className="absolute bottom-3.5 left-4 right-4 flex items-end justify-between gap-3 text-white">
+                        <div>
+                          <div className="text-[11px] font-medium text-slate-200">
+                            Monogram Animation · Hover for Colour
+                          </div>
+                          <div className="text-sm font-semibold mt-0.5">
+                            Watch Sector-First AR Magazine
+                          </div>
+                        </div>
+                        <span className="w-9 h-9 rounded-full bg-white/15 backdrop-blur-md border border-white/30 flex items-center justify-center shrink-0 group-hover/video:bg-white group-hover/video:text-[#0f172a] transition-colors">
+                          <Play className="w-3.5 h-3.5 fill-current" />
+                        </span>
+                      </div>
+                    </button>
+                  ) : (
+                    <div className="flex-1 min-h-[210px] rounded-xl border border-slate-200 bg-white p-5 flex flex-col items-center justify-center text-center">
+                      <div className="p-2.5 rounded-xl border border-slate-200 bg-[#FAFAFB] mb-3">
+                        {qrCodeUrl ? (
+                          <img
+                            src={qrCodeUrl}
+                            alt="QR Code for Jonathan Coke 3D AR Portfolio"
+                            className="w-28 h-28 object-contain"
+                          />
+                        ) : (
+                          <div className="w-28 h-28 bg-slate-100 rounded-lg animate-pulse" />
+                        )}
+                      </div>
+                      <div className="text-sm font-semibold text-[#0284c7]">
+                        3D AR Experience · Scan with Phone
+                      </div>
+                      <p className="text-xs text-slate-500 mt-1">
+                        Synced with CV Page 1 · jonnycoke.com
+                      </p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* FULL-WIDTH 4-COLUMN FIBONACCI IMPACT STRIP MATCHING CV PAGE 1 */}
+            <div className="mt-12 grid grid-cols-2 lg:grid-cols-4 border border-slate-200 rounded-2xl bg-[#F6F7F9] divide-y lg:divide-y-0 lg:divide-x divide-slate-200 overflow-hidden">
+              {[
+                { value: '25+ YRS', label: 'Graphic & Digital Design', accent: 'group-hover:text-[#0f172a]' },
+                { value: '2x Finalist', label: 'PPA Magazine Awards', accent: 'group-hover:text-[#be123c]' },
+                { value: '45%', label: 'Email Open Rates & Uplift', accent: 'group-hover:text-[#0284c7]' },
+                { value: '1st in Sector', label: 'Augmented Reality Print', accent: 'group-hover:text-[#be123c]' },
+              ].map((stat, i) => (
+                <div
+                  key={stat.label}
+                  className={`group p-6 sm:p-7 transition-colors duration-300 hover:bg-white ${
+                    i % 2 === 1 ? 'border-l border-slate-200 lg:border-l' : ''
+                  }`}
+                >
+                  <div
+                    className={`text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0f172a] tabular-nums transition-colors duration-300 ${stat.accent}`}
+                  >
+                    {stat.value}
+                  </div>
+                  <div className="text-xs sm:text-sm text-slate-500 mt-1.5">{stat.label}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* QUIET EDITORIAL MARQUEE DIVIDER */}
+        <div className="py-4 border-b border-slate-200 bg-[#FAFAFB] overflow-hidden select-none" aria-hidden="true">
           <div className="cv-marquee-track text-xs tracking-[0.2em] uppercase text-slate-400 font-medium">
             {[0, 1].map(loop => (
               <div key={loop} className="flex items-center gap-8 pr-8 whitespace-nowrap">
-                <span>Selected Global Works</span>
+                <span>Selected Global Exhibition</span>
+                <span className="text-slate-300">·</span>
+                <span>PPA Cover of the Year Finalist</span>
+                <span className="text-slate-300">·</span>
+                <span>UK Sector-First AR Magazine</span>
                 <span className="text-slate-300">·</span>
                 <span>Commonwealth Secretariat</span>
                 <span className="text-slate-300">·</span>
                 <span>Transport for London</span>
-                <span className="text-slate-300">·</span>
-                <span>PPA Awards Finalist</span>
-                <span className="text-slate-300">·</span>
-                <span>Geological Society of London</span>
                 <span className="text-slate-300">·</span>
                 <span>DeWalt &amp; Stanley Workwear</span>
                 <span className="text-slate-300">·</span>
@@ -767,278 +1167,443 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
           </div>
         </div>
 
-        {/* SECTION 2: SELECTED GLOBAL CASE STUDIES (MIRRORS CV PAGE 2) */}
-        <section id="cv-selected-works" className="py-20 sm:py-28 border-b border-slate-200 scroll-mt-24">
+        {/* SECTION 2: FIBONACCI VISUAL EXHIBITION — MONOCHROME GREY BECOMING VIVID COLOUR */}
+        <section id="cv-selected-works" className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-24 sm:py-32 border-b border-slate-200 scroll-mt-20">
           <RevealBlock reducedMotion={reducedMotion}>
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-14">
               <div className="space-y-3 max-w-2xl">
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#0284c7]">
-                  Interactive Spatial &amp; Editorial Portfolio
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">
+                  Fibonacci Portfolio Exhibition · 01 — 09
                 </p>
-                <h2 className="font-editorial text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight text-[#0f172a]">
-                  Selected Global Case Studies
+                <h2
+                  style={{ textWrap: 'balance' }}
+                  className="text-3xl sm:text-5xl font-extrabold tracking-[-0.03em] text-[#0f172a]"
+                >
+                  Groundbreaking &amp; Award-Nominated{' '}
+                  <span className="font-editorial italic font-semibold text-slate-600">
+                    Selected Works
+                  </span>
                 </h2>
                 <p className="text-sm sm:text-base text-slate-500 leading-relaxed">
-                  Verified commercial, civic, and product design commissions crafted across London and international
-                  audiences. Select any commission to inspect full deliverables.
+                  Presented in archival monochrome slate; hover or click any panel to illuminate full studio colour
+                  and inspect spreads, AR films, and commercial deliverables.
                 </p>
               </div>
 
-              {/* Interactive Filter Controls */}
-              <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 rounded-xl border border-slate-200/70 self-start md:self-auto">
-                {[
-                  { id: 'all', label: 'All Works' },
-                  { id: 'product_ar', label: 'Product & AR' },
-                  { id: 'global_civic', label: 'Global & Civic' },
-                  { id: 'editorial_brand', label: 'Editorial & Brand' },
-                ].map(tab => (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setActiveWorkFilter(tab.id as typeof activeWorkFilter)}
-                    className={`px-3.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
-                      activeWorkFilter === tab.id
-                        ? 'bg-white text-[#0f172a] shadow-xs'
-                        : 'text-slate-600 hover:text-[#0f172a]'
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
+              {/* Filter Tabs + Monochrome/Chroma Toggle */}
+              <div className="flex flex-wrap items-center gap-3 self-start lg:self-auto">
+                <div className="flex flex-wrap items-center gap-1 p-1 bg-[#F4F5F7] rounded-xl border border-slate-200">
+                  {[
+                    { id: 'all', label: 'All Works (9)' },
+                    { id: 'product_ar', label: 'AR & Product' },
+                    { id: 'global_civic', label: 'Global & Civic' },
+                    { id: 'editorial_ppa', label: 'Editorial & PPA' },
+                    { id: 'brand_motion', label: 'Brand & Motion' },
+                  ].map(tab => (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setActiveWorkFilter(tab.id as typeof activeWorkFilter)}
+                      className={`px-3.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                        activeWorkFilter === tab.id
+                          ? 'bg-white text-[#0f172a] shadow-xs'
+                          : 'text-slate-600 hover:text-[#0f172a]'
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setChromaUnlockedAll(prev => !prev)}
+                  className={`px-3.5 py-2.5 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
+                    chromaUnlockedAll
+                      ? 'bg-[#be123c] border-[#be123c] text-white'
+                      : 'bg-white border-slate-200 text-slate-700 hover:border-slate-400'
+                  }`}
+                >
+                  <Eye className="w-3.5 h-3.5" />
+                  <span>{chromaUnlockedAll ? 'Colour Active' : 'Reveal All Colour'}</span>
+                </button>
               </div>
             </div>
           </RevealBlock>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-10">
-            {filteredStudies.map((study, idx) => (
-              <RevealBlock key={study.id} delayMs={idx * 60} reducedMotion={reducedMotion}>
-                <article
-                  onClick={() => setActiveCaseStudy(study)}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={e => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      setActiveCaseStudy(study);
-                    }
-                  }}
-                  className="group h-full rounded-2xl border border-slate-200 bg-white hover:border-slate-300 hover:shadow-[0_24px_60px_-24px_rgba(15,23,42,0.16)] transition-all duration-300 overflow-hidden flex flex-col cursor-pointer focus-visible:outline-2 focus-visible:outline-[#0284c7]"
+          {/* FIBONACCI 13-COLUMN BENTO EXHIBITION GRID */}
+          <div className="grid grid-cols-1 lg:grid-cols-13 gap-6 lg:gap-8">
+            {filteredStudies.map((study, idx) => {
+              const spanClass = getFibonacciGridClass(study, idx);
+              const isLeadOrWide = study.fibonacciSpan === 'lead' || study.fibonacciSpan === 'wide';
+
+              return (
+                <RevealBlock
+                  key={study.id}
+                  delayMs={(idx % 3) * 60}
+                  reducedMotion={reducedMotion}
+                  className={spanClass}
                 >
-                  {/* Visual Media Frame */}
-                  <div className="relative aspect-[16/9] w-full bg-slate-950 overflow-hidden">
-                    <img
-                      src={study.imageUrl}
-                      alt={study.title}
-                      className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                      referrerPolicy="no-referrer"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
-                    <div className="absolute bottom-4 left-5 right-5 flex items-end justify-between gap-4 text-white">
-                      <div>
-                        <div className="text-[11px] font-medium text-slate-200/90">
-                          {study.discipline} · {study.timeframe}
+                  <article
+                    onClick={() => handleOpenStudy(study)}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={e => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        handleOpenStudy(study);
+                      }
+                    }}
+                    className={`group h-full rounded-2xl border border-slate-200 transition-all duration-500 ease-out overflow-hidden flex flex-col cursor-pointer focus-visible:outline-2 focus-visible:outline-[#0284c7] ${
+                      chromaUnlockedAll
+                        ? 'bg-white hover:border-[#be123c]/40 hover:shadow-[0_28px_70px_-24px_rgba(15,23,42,0.16)]'
+                        : 'bg-[#F5F6F8] hover:bg-white hover:border-slate-300 hover:shadow-[0_28px_70px_-24px_rgba(15,23,42,0.16)]'
+                    }`}
+                  >
+                    {/* Visual Media Frame: Monochrome Grey -> Vivid Full Colour */}
+                    <div
+                      className={`relative w-full overflow-hidden bg-slate-900 ${
+                        isLeadOrWide ? 'aspect-[16/9]' : 'aspect-[16/10]'
+                      }`}
+                    >
+                      {study.previewVideoUrl ? (
+                        <video
+                          src={study.previewVideoUrl}
+                          poster={study.imageUrl}
+                          autoPlay
+                          loop
+                          muted
+                          playsInline
+                          className={`w-full h-full object-cover transition-all duration-700 ease-out group-hover:scale-[1.04] ${
+                            chromaUnlockedAll
+                              ? 'grayscale-0 contrast-100'
+                              : 'grayscale contrast-[1.08] group-hover:grayscale-0 group-hover:contrast-100 group-focus-visible:grayscale-0'
+                          }`}
+                        />
+                      ) : failedImages[study.id] ? (
+                        <div className="w-full h-full bg-slate-200 flex flex-col items-center justify-center p-6 text-center text-slate-600">
+                          <FileText className="w-8 h-8 mb-2" />
+                          <span className="text-sm font-semibold">{study.title}</span>
                         </div>
-                        <h3 className="text-lg sm:text-xl font-semibold tracking-tight mt-0.5 leading-snug">
-                          {study.title}
-                        </h3>
-                      </div>
-                      <span className="w-9 h-9 rounded-full bg-white/15 backdrop-blur-md border border-white/25 flex items-center justify-center shrink-0 group-hover:bg-white group-hover:text-[#0f172a] transition-colors">
-                        <ArrowUpRight className="w-4 h-4" />
-                      </span>
-                    </div>
-                  </div>
+                      ) : (
+                        <img
+                          src={study.imageUrl}
+                          alt={study.title}
+                          loading="lazy"
+                          onError={() => setFailedImages(prev => ({ ...prev, [study.id]: true }))}
+                          className={`w-full h-full object-cover transition-all duration-700 ease-out group-hover:scale-[1.04] ${
+                            chromaUnlockedAll
+                              ? 'grayscale-0 contrast-100'
+                              : 'grayscale contrast-[1.08] group-hover:grayscale-0 group-hover:contrast-100 group-focus-visible:grayscale-0'
+                          }`}
+                          referrerPolicy="no-referrer"
+                        />
+                      )}
 
-                  {/* Body Content */}
-                  <div className="p-6 sm:p-7 flex-1 flex flex-col justify-between space-y-6">
-                    <div className="space-y-2.5">
-                      <div className="text-xs font-semibold text-[#0284c7]">
-                        {study.organisation} · {study.role}
-                      </div>
-                      <p className="text-sm text-slate-600 leading-relaxed">
-                        {study.summary}
-                      </p>
-                    </div>
+                      {/* Contrast Scrim & Floating Typographic Overlay */}
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
 
-                    <div className="space-y-4">
-                      {/* 3-Column Metrics */}
-                      <div className="grid grid-cols-3 gap-4 pt-4 border-t border-slate-100">
-                        {study.metrics.map(m => (
-                          <div key={m.label}>
-                            <div className="text-sm sm:text-base font-bold text-[#0f172a] tabular-nums">
-                              {m.value}
-                            </div>
-                            <div className="text-[11px] text-slate-500 mt-0.5">{m.label}</div>
+                      {/* Top Clean Unboxed Index & Slide Count */}
+                      <div className="absolute top-4 left-5 right-5 flex items-center justify-between text-xs text-white/90">
+                        <span className="font-mono font-semibold tabular-nums tracking-wider">
+                          {study.indexNum} · {study.timeframe}
+                        </span>
+                        <span className="font-medium text-white/80">
+                          {study.gallerySlides.length > 1
+                            ? `${study.gallerySlides.length} Views`
+                            : study.videoUrl
+                            ? 'Motion Film'
+                            : 'Case Study'}
+                        </span>
+                      </div>
+
+                      {/* Bottom Title & Affordance Icon */}
+                      <div className="absolute bottom-4 left-5 right-5 flex items-end justify-between gap-4 text-white">
+                        <div>
+                          <div className="text-xs font-medium text-slate-200/90">
+                            {study.discipline}
+                            {study.awardNote ? ` · ${study.awardNote}` : ''}
                           </div>
-                        ))}
-                      </div>
-
-                      <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2 text-xs text-slate-500">
-                        <span className="truncate">{study.tagsLine}</span>
-                        <span className="font-semibold text-[#be123c] whitespace-nowrap shrink-0 group-hover:translate-x-0.5 transition-transform">
-                          Inspect →
+                          <h3 className="text-lg sm:text-2xl font-bold tracking-tight mt-0.5 leading-snug">
+                            {study.title}
+                          </h3>
+                        </div>
+                        <span className="w-10 h-10 rounded-full bg-white/15 backdrop-blur-md border border-white/25 flex items-center justify-center shrink-0 group-hover:bg-white group-hover:text-[#0f172a] transition-colors duration-300">
+                          {study.videoUrl ? (
+                            <Play className="w-4 h-4 fill-current" />
+                          ) : (
+                            <ArrowUpRight className="w-4 h-4" />
+                          )}
                         </span>
                       </div>
                     </div>
-                  </div>
-                </article>
-              </RevealBlock>
-            ))}
+
+                    {/* Crisp Structural Copy & Metrics Panel */}
+                    <div className="p-6 sm:p-7 flex-1 flex flex-col justify-between space-y-6">
+                      <div className="space-y-2.5">
+                        <div
+                          className={`text-xs font-semibold transition-colors duration-500 ${
+                            chromaUnlockedAll
+                              ? 'text-[#0284c7]'
+                              : 'text-slate-600 group-hover:text-[#0284c7]'
+                          }`}
+                        >
+                          {study.organisation} · {study.role}
+                        </div>
+                        <p className="text-sm text-slate-600 leading-relaxed">{study.summary}</p>
+                      </div>
+
+                      <div className="space-y-4">
+                        <div className="grid grid-cols-3 gap-4 pt-4 border-t border-slate-200/70">
+                          {study.metrics.map(m => (
+                            <div key={m.label}>
+                              <div className="text-sm sm:text-base font-bold text-[#0f172a] tabular-nums">
+                                {m.value}
+                              </div>
+                              <div className="text-[11px] text-slate-500 mt-0.5">{m.label}</div>
+                            </div>
+                          ))}
+                        </div>
+
+                        <div className="pt-3 border-t border-slate-200/70 flex items-center justify-between gap-2 text-xs text-slate-500">
+                          <span className="truncate">{study.tagsLine}</span>
+                          <span
+                            className={`font-semibold whitespace-nowrap shrink-0 transition-all duration-300 ${
+                              chromaUnlockedAll
+                                ? 'text-[#be123c]'
+                                : 'text-slate-700 group-hover:text-[#be123c] group-hover:translate-x-0.5'
+                            }`}
+                          >
+                            Inspect Monograph →
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </article>
+                </RevealBlock>
+              );
+            })}
           </div>
         </section>
 
-        {/* SECTION 3: HEART NEURO PROPRIETARY ARCHITECTURE SPOTLIGHT (MIRRORS CV PAGE 1 CRIMSON PANEL) */}
-        <section id="cv-heart-neuro" className="py-20 sm:py-28 border-b border-slate-200 scroll-mt-24">
+        {/* SECTION 3: HEART NEURO — GREY-TO-CRIMSON PRODUCT ARCHITECTURE PANEL */}
+        <section id="cv-heart-neuro" className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-24 sm:py-32 border-b border-slate-200 scroll-mt-20">
           <RevealBlock reducedMotion={reducedMotion}>
-            <div className="rounded-2xl border border-rose-200 bg-[#FFF9FA] p-6 sm:p-10 lg:p-12 space-y-10">
-              <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-rose-200/80 pb-6">
+            <div
+              className={`group/hn rounded-2xl border p-6 sm:p-10 lg:p-12 space-y-10 transition-all duration-700 ${
+                chromaUnlockedAll
+                  ? 'border-rose-200 bg-[#FFF9FA]'
+                  : 'border-slate-200 bg-[#F6F7F9] hover:border-rose-200 hover:bg-[#FFF9FA]'
+              }`}
+            >
+              <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200/80 group-hover/hn:border-rose-200/80 pb-6 transition-colors duration-500">
                 <div className="space-y-1.5">
-                  <div className="text-xs font-semibold uppercase tracking-[0.14em] text-[#be123c]">
+                  <div
+                    className={`text-xs font-semibold uppercase tracking-[0.14em] transition-colors duration-500 ${
+                      chromaUnlockedAll
+                        ? 'text-[#be123c]'
+                        : 'text-slate-500 group-hover/hn:text-[#be123c]'
+                    }`}
+                  >
                     Heart Neuro · Sole Creator &amp; Lead · Jun 2026 – Present
                   </div>
-                  <h2 className="font-editorial text-2xl sm:text-4xl font-semibold text-[#0f172a] tracking-tight">
-                    Sensory-First Product Architecture
+                  <h2 className="text-2xl sm:text-4xl font-extrabold text-[#0f172a] tracking-tight">
+                    Sensory-First{' '}
+                    <span className="font-editorial italic font-semibold text-slate-600">
+                      Product Architecture
+                    </span>
                   </h2>
                   <p className="text-sm text-slate-600">
-                    Sole Product Designer &amp; Developer · Neurodivergent Sensory Dating Platform
+                    Sole Product Designer &amp; Developer · AI-Driven Neurodivergent Compatibility
                   </p>
                 </div>
                 <a
                   href="https://heartneuro.love"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#be123c] hover:underline whitespace-nowrap shrink-0"
+                  className={`inline-flex items-center gap-1.5 text-sm font-semibold hover:underline whitespace-nowrap shrink-0 transition-colors duration-500 ${
+                    chromaUnlockedAll
+                      ? 'text-[#be123c]'
+                      : 'text-slate-700 group-hover/hn:text-[#be123c]'
+                  }`}
                 >
                   <span>heartneuro.love</span>
                   <ExternalLink className="w-3.5 h-3.5" />
                 </a>
               </div>
 
-              {/* Architectural Comparison */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="rounded-xl bg-white border border-slate-200 p-6 space-y-3">
-                  <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                    Competing ND Apps (Generic Swipe Models)
+              {/* Fibonacci 5 : 8 Split: Architectural Comparison & Visual UI Preview */}
+              <div className="grid grid-cols-1 lg:grid-cols-13 gap-6 items-stretch">
+                <div className="lg:col-span-5 rounded-xl bg-white border border-slate-200 p-6 flex flex-col justify-between space-y-5">
+                  <div className="space-y-3">
+                    <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                      Industry Problem vs. Engineered Solution
+                    </div>
+                    <ul className="space-y-3 text-sm text-slate-600">
+                      <li>
+                        <span className="font-semibold text-slate-800">× Generic Swipe Apps:</span> Superficial
+                        bio stickers induce swipe-burnout and Rejection Sensitive Dysphoria.
+                      </li>
+                      <li>
+                        <span
+                          className={`font-semibold transition-colors duration-500 ${
+                            chromaUnlockedAll
+                              ? 'text-[#be123c]'
+                              : 'text-[#0f172a] group-hover/hn:text-[#be123c]'
+                          }`}
+                        >
+                          + 8-Vector Sensory Matching:
+                        </span>{' '}
+                        Pairs singles via sound, light, touch, crowd thresholds, and neuro-type.
+                      </li>
+                      <li>
+                        <span
+                          className={`font-semibold transition-colors duration-500 ${
+                            chromaUnlockedAll
+                              ? 'text-[#be123c]'
+                              : 'text-[#0f172a] group-hover/hn:text-[#be123c]'
+                          }`}
+                        >
+                          + 60-Min Timer &amp; Parallel Play:
+                        </span>{' '}
+                        Code-enforced boundaries relieving social stamina anxiety.
+                      </li>
+                    </ul>
                   </div>
-                  <ul className="space-y-2.5 text-sm text-slate-600">
-                    <li>
-                      <span className="font-semibold text-slate-800">× Superficial Tagging:</span> Basic bio stickers
-                      without algorithmic sensory compatibility or pacing.
-                    </li>
-                    <li>
-                      <span className="font-semibold text-slate-800">× Dopamine Swipe-Burnout:</span> Conventional
-                      gamified swiping inducing Rejection Sensitive Dysphoria.
-                    </li>
-                    <li>
-                      <span className="font-semibold text-slate-800">× Unstructured Meetups:</span> Ambiguous date
-                      endings and high-pressure dining causing autistic burnout.
-                    </li>
-                  </ul>
+
+                  <button
+                    type="button"
+                    onClick={() => handleOpenStudy(FEATURED_CASE_STUDIES[1])}
+                    className="w-full py-2.5 px-4 rounded-lg border border-slate-200 hover:border-[#be123c] bg-[#F8FAFC] hover:bg-white text-xs font-semibold text-[#0f172a] inline-flex items-center justify-between transition-colors cursor-pointer"
+                  >
+                    <span>Inspect Live App UI Screens</span>
+                    <ArrowUpRight className="w-4 h-4" />
+                  </button>
                 </div>
 
-                <div className="rounded-xl bg-white border border-rose-200 p-6 space-y-3">
-                  <div className="text-xs font-bold uppercase tracking-wider text-[#be123c]">
-                    Heart Neuro Proprietary Architecture
+                {/* Fibonacci 8 Columns: Interactive 8-Vector Grid mirroring CV Page 1 */}
+                <div className="lg:col-span-8 flex flex-col justify-between space-y-4">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    {HEART_NEURO_VECTORS.map((vec, i) => {
+                      const isSelected = selectedVectorIdx === i;
+                      return (
+                        <button
+                          key={vec.title}
+                          type="button"
+                          onClick={() => setSelectedVectorIdx(i)}
+                          className={`text-left p-4 rounded-xl border transition-all duration-300 cursor-pointer ${
+                            isSelected
+                              ? 'bg-white border-[#be123c] shadow-xs'
+                              : 'bg-white/80 border-slate-200 hover:bg-white hover:border-rose-300'
+                          }`}
+                        >
+                          <div className="text-xs font-bold text-[#0f172a]">{vec.title}</div>
+                          <div className="text-xs text-slate-500 mt-1 leading-snug">{vec.desc}</div>
+                        </button>
+                      );
+                    })}
                   </div>
-                  <ul className="space-y-2.5 text-sm text-slate-700">
-                    <li>
-                      <span className="font-semibold text-[#be123c]">+ 8-Vector Sensory Algorithm:</span> Pairs singles
-                      via decibel, light, touch, and crowd thresholds plus neuro-types.
-                    </li>
-                    <li>
-                      <span className="font-semibold text-[#be123c]">+ Built-In 60-Min Date Timer:</span> Code-enforced
-                      date boundaries relieving social stamina anxiety.
-                    </li>
-                    <li>
-                      <span className="font-semibold text-[#be123c]">+ Parallel-Play Meetup Protocol:</span> Low-pressure
-                      side-by-side activity matching over eye-contact interviews.
-                    </li>
-                  </ul>
-                </div>
-              </div>
 
-              {/* Interactive 8-Vector Grid */}
-              <div className="space-y-4">
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-                  {HEART_NEURO_VECTORS.map((vec, i) => {
-                    const isSelected = selectedVectorIdx === i;
-                    return (
-                      <button
-                        key={vec.title}
-                        type="button"
-                        onClick={() => setSelectedVectorIdx(i)}
-                        className={`text-left p-4 rounded-xl border transition-all duration-200 cursor-pointer ${
-                          isSelected
-                            ? 'bg-white border-[#be123c] shadow-sm'
-                            : 'bg-white/80 border-rose-200/70 hover:bg-white hover:border-rose-300'
+                  <div className="p-4 rounded-xl bg-white border border-slate-200 group-hover/hn:border-rose-200/80 text-xs sm:text-sm text-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-2 transition-colors duration-500">
+                    <div>
+                      <span
+                        className={`font-semibold transition-colors duration-500 ${
+                          chromaUnlockedAll
+                            ? 'text-[#be123c]'
+                            : 'text-[#0f172a] group-hover/hn:text-[#be123c]'
                         }`}
                       >
-                        <div className="text-xs font-bold text-[#0f172a]">{vec.title}</div>
-                        <div className="text-xs text-slate-500 mt-1 leading-snug">{vec.desc}</div>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <div className="p-4 rounded-xl bg-white border border-rose-200/80 text-xs sm:text-sm text-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                  <div>
-                    <span className="font-semibold text-[#be123c]">
-                      {HEART_NEURO_VECTORS[selectedVectorIdx].title}:
-                    </span>{' '}
-                    {HEART_NEURO_VECTORS[selectedVectorIdx].detail}
+                        {HEART_NEURO_VECTORS[selectedVectorIdx].title}:
+                      </span>{' '}
+                      {HEART_NEURO_VECTORS[selectedVectorIdx].detail}
+                    </div>
+                    <span className="text-[11px] font-mono text-slate-400 whitespace-nowrap shrink-0 tabular-nums">
+                      Vector 0{selectedVectorIdx + 1} / 08
+                    </span>
                   </div>
-                  <span className="text-[11px] font-mono text-slate-400 whitespace-nowrap shrink-0">
-                    Vector {selectedVectorIdx + 1} / 8
-                  </span>
                 </div>
-              </div>
-
-              <div className="pt-2 text-xs font-medium text-[#be123c]">
-                + 100% Sole Full-Stack Architecture · 60-Min Pre-Agreed Date Timers · Parallel Play Date Formats · WCAG
-                2.1 AAA Sensory UX · Zero 3rd-Party Tracking Bloat
               </div>
             </div>
           </RevealBlock>
         </section>
 
-        {/* SECTION 4: KEY ACHIEVEMENTS & CAREER PROGRESSION (MIRRORS CV PAGES 1, 3 & 4) */}
-        <section id="cv-experience" className="py-20 sm:py-28 border-b border-slate-200 scroll-mt-24 space-y-20">
-          {/* Key Career Achievements */}
+        {/* SECTION 4: UNIFIED CURRICULUM VITAE EXTENSION (EXACT BRAND FAMILY) */}
+        <section id="cv-dossier" className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-24 sm:py-32 border-b border-slate-200 scroll-mt-20 space-y-20">
+          {/* CV Masthead Strip matching PDF Page 1 */}
           <RevealBlock reducedMotion={reducedMotion}>
-            <div className="space-y-8">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#0284c7]">
-                  Verified Impact
+            <div className="grid grid-cols-1 lg:grid-cols-13 gap-10 items-start">
+              <div className="lg:col-span-5 space-y-4">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">
+                  Curriculum Vitae · Integrated Dossier
                 </p>
-                <h2 className="font-editorial text-3xl sm:text-4xl font-semibold text-[#0f172a] tracking-tight mt-2">
-                  Key Career Achievements
+                <h2 className="text-3xl sm:text-4xl font-extrabold text-[#0f172a] tracking-tight">
+                  Verified Impact &amp;{' '}
+                  <span className="font-editorial italic font-semibold text-slate-600">
+                    Career Ledger
+                  </span>
                 </h2>
+                <p className="text-sm text-slate-600 leading-relaxed">
+                  Every metric, role, and archival link on this portfolio maps 1:1 to Jonathan Coke’s official
+                  4-page Curriculum Vitae. Download the print edition or explore every engagement interactively.
+                </p>
+                <div className="pt-2 flex flex-wrap items-center gap-3">
+                  <a
+                    href="./assets/aistudio/JONNY_COKE_-_CV_ec387706.pdf"
+                    download="JONNY_COKE_CV.pdf"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#0f172a] hover:bg-[#0284c7] text-white text-xs font-semibold transition-colors"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>Download 4-Page PDF CV</span>
+                  </a>
+                  <a
+                    href="./assets/aistudio/JONNY_COKE_-_CV_ec387706.pdf"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-[#0f172a] transition-colors"
+                  >
+                    <span>Open PDF in Browser</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-4">
-                {KEY_ACHIEVEMENTS.map((item, idx) => (
-                  <div key={idx} className="flex items-start gap-3 py-2 border-b border-slate-100">
-                    <span className="text-[#0284c7] font-bold text-sm leading-6 shrink-0">+</span>
-                    <p className="text-sm text-slate-600 leading-relaxed">{item}</p>
-                  </div>
-                ))}
+              {/* Key Career Achievements in Fibonacci 8 Columns */}
+              <div className="lg:col-span-8 rounded-2xl border border-slate-200 bg-[#F6F7F9] p-6 sm:p-8 space-y-4">
+                <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                  Key Career Achievements
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4">
+                  {KEY_ACHIEVEMENTS.map((item, idx) => (
+                    <div key={idx} className="flex items-start gap-3 py-2 border-b border-slate-200/70">
+                      <span
+                        className={`font-bold text-sm leading-6 shrink-0 transition-colors ${
+                          chromaUnlockedAll ? 'text-[#0284c7]' : 'text-[#0f172a]'
+                        }`}
+                      >
+                        +
+                      </span>
+                      <p className="text-sm text-slate-600 leading-relaxed">{item}</p>
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
           </RevealBlock>
 
-          {/* Career Progression Timeline */}
+          {/* Interactive 10-Role Experience Timeline */}
           <RevealBlock reducedMotion={reducedMotion}>
-            <div className="space-y-10">
+            <div className="space-y-8">
               <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#0284c7]">
+                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500 tabular-nums">
                     2014 – Present
                   </p>
-                  <h2 className="font-editorial text-3xl sm:text-4xl font-semibold text-[#0f172a] tracking-tight mt-2">
+                  <h3 className="text-2xl sm:text-3xl font-extrabold text-[#0f172a] tracking-tight mt-1">
                     Professional Experience &amp; Leadership
-                  </h2>
+                  </h3>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 rounded-xl border border-slate-200/70 self-start md:self-auto">
+                <div className="flex flex-wrap items-center gap-1 p-1 bg-[#F4F5F7] rounded-xl border border-slate-200 self-start md:self-auto">
                   {[
                     { id: 'all', label: 'All Roles (10)' },
                     { id: 'leadership', label: 'Leadership & Product' },
@@ -1065,7 +1630,7 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
                 {filteredRoles.map(role => {
                   const isOpen = !!expandedRoles[role.id];
                   return (
-                    <div key={role.id} className="py-6 transition-colors">
+                    <div key={role.id} className="py-5 sm:py-6 transition-colors">
                       <button
                         type="button"
                         onClick={() =>
@@ -1074,10 +1639,10 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
                         className="w-full text-left flex flex-col sm:flex-row sm:items-center justify-between gap-2 cursor-pointer group"
                       >
                         <div>
-                          <h3 className="text-base sm:text-lg font-semibold text-[#0f172a] group-hover:text-[#0284c7] transition-colors">
+                          <h4 className="text-base sm:text-lg font-bold text-[#0f172a] group-hover:text-[#be123c] transition-colors">
                             {role.title}
-                          </h3>
-                          <div className="text-sm font-medium text-[#0284c7] mt-0.5">
+                          </h4>
+                          <div className="text-sm font-semibold text-[#0284c7] mt-0.5">
                             {role.organisation}
                           </div>
                         </div>
@@ -1095,10 +1660,11 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
                       </button>
 
                       {isOpen && (
-                        <ul className="mt-4 pl-4 space-y-2 border-l border-slate-200 text-sm text-slate-600">
+                        <ul className="mt-4 pl-4 space-y-2 text-sm text-slate-600">
                           {role.bullets.map((b, i) => (
-                            <li key={i} className="leading-relaxed">
-                              {b}
+                            <li key={i} className="leading-relaxed flex items-start gap-2.5">
+                              <span className="text-slate-400 font-bold">·</span>
+                              <span>{b}</span>
                             </li>
                           ))}
                         </ul>
@@ -1111,16 +1677,16 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
           </RevealBlock>
         </section>
 
-        {/* SECTION 5: CORE CAPABILITIES, SOFTWARE & EDUCATION (MIRRORS CV PAGE 4) */}
-        <section id="cv-capabilities" className="py-20 sm:py-28 scroll-mt-24 space-y-16">
+        {/* SECTION 5: CORE CAPABILITIES, SOFTWARE & PPA CREDENTIALS */}
+        <section id="cv-capabilities" className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-24 sm:py-32 scroll-mt-20 space-y-14">
           <RevealBlock reducedMotion={reducedMotion}>
             <div className="space-y-10">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#0284c7]">
-                  Craft &amp; Technical Stack
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">
+                  Craft &amp; Technical Architecture
                 </p>
-                <h2 className="font-editorial text-3xl sm:text-4xl font-semibold text-[#0f172a] tracking-tight mt-2">
-                  Core Expertise &amp; Credentials
+                <h2 className="text-3xl sm:text-4xl font-extrabold text-[#0f172a] tracking-tight mt-1">
+                  Core Expertise &amp; Academic Credentials
                 </h2>
               </div>
 
@@ -1128,7 +1694,7 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
                 {CREATOR_PROFILE.skills.map(skill => (
                   <div
                     key={skill.category}
-                    className="p-6 sm:p-7 rounded-2xl border border-slate-200 bg-[#FAFAFB] space-y-3"
+                    className="p-6 sm:p-7 rounded-2xl border border-slate-200 bg-[#F6F7F9] hover:bg-white transition-colors duration-300 space-y-3"
                   >
                     <h3 className="text-sm font-bold text-[#0f172a]">{skill.category}</h3>
                     <p className="text-sm text-slate-600 leading-relaxed">
@@ -1140,18 +1706,29 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
             </div>
           </RevealBlock>
 
-          {/* Education & PPA Credentials */}
           <RevealBlock reducedMotion={reducedMotion}>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div className="p-6 rounded-2xl border border-slate-200 bg-white space-y-1.5">
                 <div className="text-sm font-bold text-[#0f172a]">BA (Hons) Graphic Design</div>
-                <div className="text-xs text-slate-500">University of Bedfordshire (2001 – 2005)</div>
+                <div className="text-xs text-slate-500 tabular-nums">
+                  University of Bedfordshire (2001 – 2005)
+                </div>
               </div>
               <div className="p-6 rounded-2xl border border-slate-200 bg-white space-y-1.5">
-                <div className="text-sm font-bold text-[#0f172a]">BTEC National Diploma in Graphic Design</div>
-                <div className="text-xs text-slate-500">Camberwell College of Art (1996 – 1998)</div>
+                <div className="text-sm font-bold text-[#0f172a]">
+                  BTEC National Diploma in Graphic Design
+                </div>
+                <div className="text-xs text-slate-500 tabular-nums">
+                  Camberwell College of Art (1996 – 1998)
+                </div>
               </div>
-              <div className="p-6 rounded-2xl border border-sky-200 bg-[#F4FAFE] space-y-1.5">
+              <div
+                className={`p-6 rounded-2xl border transition-colors duration-500 space-y-1.5 ${
+                  chromaUnlockedAll
+                    ? 'border-sky-200 bg-[#F4FAFE]'
+                    : 'border-slate-200 bg-[#F6F7F9] hover:border-sky-200 hover:bg-[#F4FAFE]'
+                }`}
+              >
                 <div className="text-sm font-bold text-[#0284c7]">PPA Awards Recognition</div>
                 <div className="text-xs text-slate-600">
                   Finalist: Cover of the Year (Business, 2017) &amp; Membership Magazine of the Year (2016)
@@ -1162,32 +1739,45 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
         </section>
       </main>
 
-      {/* LUXURY EDITORIAL FOOTER */}
-      <footer className="border-t border-slate-200 bg-[#FAFAFB] py-12">
-        <div className="max-w-6xl mx-auto px-5 sm:px-8 lg:px-12 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs text-slate-500">
-          <div className="space-y-1">
-            <div className="font-editorial text-base font-semibold text-[#0f172a]">
-              Jonathan Coke
-            </div>
-            <div>
-              Wembley, London, United Kingdom · info@jonnycoke.com · 07886 006469
+      {/* QUIET EDITORIAL FOOTER */}
+      <footer className="border-t border-slate-200 bg-[#F8FAFC] py-12">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 flex flex-col sm:flex-row sm:items-center justify-between gap-6 text-xs text-slate-500">
+          <div className="flex items-center gap-3.5">
+            <img
+              src="./image.png?v=3"
+              alt="Jonathan Coke Monogram"
+              className="w-6 h-8 object-contain grayscale hover:grayscale-0 transition-all duration-300"
+              referrerPolicy="no-referrer"
+            />
+            <div className="space-y-0.5">
+              <div className="text-sm font-bold text-[#0f172a]">Jonathan Coke</div>
+              <div>Wembley, London, UK · info@jonnycoke.com · 07886 006469</div>
             </div>
           </div>
-          <div className="flex items-center gap-6">
+
+          <div className="flex flex-wrap items-center gap-6">
             <a
               href="./assets/aistudio/JONNY_COKE_-_CV_ec387706.pdf"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-slate-700 hover:text-[#0284c7] font-medium inline-flex items-center gap-1.5 transition-colors"
+              className="text-slate-700 hover:text-[#be123c] font-semibold inline-flex items-center gap-1.5 transition-colors"
             >
               <FileText className="w-3.5 h-3.5" />
-              <span>View Original CV PDF</span>
+              <span>Original CV PDF</span>
+            </a>
+            <a
+              href="https://heartneuro.love"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-slate-700 hover:text-[#be123c] font-semibold transition-colors"
+            >
+              heartneuro.love
             </a>
             <a
               href="https://jonnycoke.com/"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-slate-700 hover:text-[#0284c7] font-medium transition-colors"
+              className="text-slate-700 hover:text-[#0284c7] font-semibold transition-colors"
             >
               jonnycoke.com
             </a>
@@ -1195,24 +1785,25 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
         </div>
       </footer>
 
-      {/* CASE STUDY INSPECTION LIGHTBOX MODAL */}
+      {/* EXHIBITION LIGHTBOX MODAL (FULL-CHROMA MULTI-SLIDE & VIDEO VIEWER) */}
       {activeCaseStudy && (
         <div
           role="dialog"
           aria-modal="true"
           onClick={() => setActiveCaseStudy(null)}
-          className="fixed inset-0 z-[70] bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6 animate-in fade-in duration-150"
+          className="fixed inset-0 z-[70] bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6 animate-in fade-in duration-150"
         >
           <div
             onClick={e => e.stopPropagation()}
-            className="max-w-3xl w-full bg-white border border-slate-200 rounded-2xl shadow-2xl overflow-hidden text-[#0f172a] max-h-[90vh] flex flex-col"
+            className="max-w-4xl w-full bg-white border border-slate-200 rounded-2xl shadow-2xl overflow-hidden text-[#0f172a] max-h-[92vh] flex flex-col"
           >
+            {/* Header */}
             <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200">
               <div>
                 <div className="text-[11px] font-semibold uppercase tracking-wider text-[#0284c7]">
-                  {activeCaseStudy.discipline} · {activeCaseStudy.timeframe}
+                  {activeCaseStudy.indexNum} · {activeCaseStudy.discipline} · {activeCaseStudy.timeframe}
                 </div>
-                <h3 className="font-editorial text-xl font-semibold text-[#0f172a]">
+                <h3 className="text-lg sm:text-xl font-extrabold text-[#0f172a] mt-0.5">
                   {activeCaseStudy.title}
                 </h3>
               </div>
@@ -1226,28 +1817,58 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
               </button>
             </div>
 
+            {/* Body */}
             <div className="overflow-y-auto p-6 space-y-6">
-              <div className="rounded-xl overflow-hidden border border-slate-200 bg-slate-950 aspect-[16/9]">
-                {activeCaseStudy.videoUrl ? (
-                  <video
-                    src={activeCaseStudy.videoUrl}
-                    controls
-                    autoPlay
-                    muted
-                    playsInline
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <img
-                    src={activeCaseStudy.imageUrl}
-                    alt={activeCaseStudy.title}
-                    className="w-full h-full object-cover"
-                    referrerPolicy="no-referrer"
-                  />
-                )}
-              </div>
+              {(() => {
+                const slides = activeCaseStudy.gallerySlides;
+                const currentSlide = slides[activeSlideIdx] || slides[0];
+                return (
+                  <div className="space-y-3">
+                    <div className="rounded-xl overflow-hidden border border-slate-200 bg-slate-950 aspect-[16/9]">
+                      {currentSlide?.videoUrl ? (
+                        <video
+                          key={currentSlide.videoUrl}
+                          src={currentSlide.videoUrl}
+                          controls
+                          autoPlay
+                          muted
+                          loop
+                          playsInline
+                          className="w-full h-full object-contain bg-black"
+                        />
+                      ) : (
+                        <img
+                          src={currentSlide?.imageUrl || activeCaseStudy.imageUrl}
+                          alt={currentSlide?.label || activeCaseStudy.title}
+                          className="w-full h-full object-contain bg-slate-950"
+                          referrerPolicy="no-referrer"
+                        />
+                      )}
+                    </div>
 
-              <div className="grid grid-cols-3 gap-4 p-4 rounded-xl bg-[#FAFAFB] border border-slate-200">
+                    {slides.length > 1 && (
+                      <div className="flex flex-wrap items-center gap-2">
+                        {slides.map((s, idx) => (
+                          <button
+                            key={s.label}
+                            type="button"
+                            onClick={() => setActiveSlideIdx(idx)}
+                            className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
+                              activeSlideIdx === idx
+                                ? 'bg-[#0f172a] text-white border-[#0f172a]'
+                                : 'bg-[#F8FAFC] text-slate-600 border-slate-200 hover:border-slate-400'
+                            }`}
+                          >
+                            {idx + 1}. {s.label}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
+
+              <div className="grid grid-cols-3 gap-4 p-4 rounded-xl bg-[#F8FAFC] border border-slate-200">
                 {activeCaseStudy.metrics.map(m => (
                   <div key={m.label}>
                     <div className="text-base font-bold text-[#0f172a] tabular-nums">{m.value}</div>
@@ -1261,7 +1882,7 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
                 <ul className="space-y-2 pt-2 border-t border-slate-100 text-sm text-slate-600">
                   {activeCaseStudy.highlights.map((h, i) => (
                     <li key={i} className="flex items-start gap-2">
-                      <span className="text-[#0284c7] font-bold">+</span>
+                      <span className="text-[#be123c] font-bold">+</span>
                       <span>{h}</span>
                     </li>
                   ))}
@@ -1269,14 +1890,44 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
               </div>
             </div>
 
-            <div className="px-6 py-4 border-t border-slate-200 bg-[#FAFAFB] flex items-center justify-between gap-4">
-              <span className="text-xs text-slate-500 truncate">{activeCaseStudy.tagsLine}</span>
+            {/* Footer with Prev / Next Navigation + External Link */}
+            <div className="px-6 py-4 border-t border-slate-200 bg-[#F8FAFC] flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const idx = FEATURED_CASE_STUDIES.findIndex(s => s.id === activeCaseStudy.id);
+                    const prev =
+                      FEATURED_CASE_STUDIES[
+                        (idx - 1 + FEATURED_CASE_STUDIES.length) % FEATURED_CASE_STUDIES.length
+                      ];
+                    handleOpenStudy(prev);
+                  }}
+                  className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:border-slate-400 text-xs font-semibold text-slate-700 inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>Previous</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const idx = FEATURED_CASE_STUDIES.findIndex(s => s.id === activeCaseStudy.id);
+                    const next = FEATURED_CASE_STUDIES[(idx + 1) % FEATURED_CASE_STUDIES.length];
+                    handleOpenStudy(next);
+                  }}
+                  className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:border-slate-400 text-xs font-semibold text-slate-700 inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <span>Next Work</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+
               {activeCaseStudy.externalUrl && (
                 <a
                   href={activeCaseStudy.externalUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-4 py-2 rounded-lg bg-[#0f172a] hover:bg-[#0284c7] text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+                  className="px-4 py-2 rounded-lg bg-[#0f172a] hover:bg-[#be123c] text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
                 >
                   {activeCaseStudy.videoUrl ? (
                     <Play className="w-3.5 h-3.5" />

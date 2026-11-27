@@ -74,12 +74,12 @@ export default function App() {
     caseStudyCount: number;
   } | null>(null);
 
-  // Entry site flow: start as white luxury CV portfolio, then after 5 clicks flash parody error,
-  // run a non-blocking 15s corner clock countdown, and transition via CRT static into Jigsaw Protocol.
+  // Entry site flow: start as white luxury CV portfolio, then after 3 clicks flash parody error,
+  // run a non-blocking 10s corner clock countdown, and transition via CRT static into Jigsaw Protocol.
   const [entrySiteMode, setEntrySiteMode] = useState<'luxury_cv' | 'jigsaw_arcade'>('luxury_cv');
   const [cvClickCount, setCvClickCount] = useState<number>(0);
   const [transitionPhase, setTransitionPhase] = useState<ProtocolTransitionPhase>('browsing');
-  const [countdownSeconds, setCountdownSeconds] = useState<number>(15);
+  const [countdownSeconds, setCountdownSeconds] = useState<number>(10);
   const [parodyMessageIndex, setParodyMessageIndex] = useState<number>(0);
 
   // Recruiter Gatekeeper: Engaged as soon as the site transitions into the Jigsaw / Arcade universe
@@ -232,7 +232,7 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const CLICK_TRIGGER_THRESHOLD = 5;
+  const CLICK_TRIGGER_THRESHOLD = 3;
 
   const handleWhitePortfolioClick = () => {
     if (transitionPhase !== 'browsing') return;
@@ -246,7 +246,7 @@ export default function App() {
         soundEngine.playSawTapeHiss();
       }
       setParodyMessageIndex(prev => (prev + 1) % 2);
-      setCountdownSeconds(15);
+      setCountdownSeconds(10);
       setTransitionPhase('parody_flash');
     }
   };

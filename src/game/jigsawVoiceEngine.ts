@@ -1,6 +1,6 @@
-// Jigsaw Horror Voice Audio Engine
-// Provides zero-latency, cross-browser, mobile-unlocked playback of remastered Tobin Bell audio files
-// Eliminates autoplay blocks, silent buffer traps, and Web Audio routing bugs
+// Jigsaw Horror Voice & Score Audio Engine
+// Provides zero-latency, cross-browser, mobile-unlocked playback of remastered Tobin Bell voice lines
+// and Beethoven's Moonlight Sonata using a shared unlocked Web Audio AudioContext so audio plays automatically.
 
 export class JigsawVoiceEngine {
   private ctx: AudioContext | null = null;
@@ -9,14 +9,25 @@ export class JigsawVoiceEngine {
   private activeSource: AudioBufferSourceNode | null = null;
   private activeGain: GainNode | null = null;
   private activeHtmlAudio: HTMLAudioElement | null = null;
+
+  // Moonlight Sonata Web Audio state (runs on the same unlocked AudioContext)
+  private moonlightBuffer: AudioBuffer | null = null;
+  private moonlightLoadPromise: Promise<AudioBuffer | null> | null = null;
+  private moonlightSource: AudioBufferSourceNode | null = null;
+  private moonlightGain: GainNode | null = null;
+  private moonlightHtmlAudio: HTMLAudioElement | null = null;
+  private moonlightPlaying: boolean = false;
+  private moonlightVolume: number = 0.28;
+  private moonlightMuted: boolean = false;
+
   private isUnlocked: boolean = false;
   private currentVolume: number = 0.95;
 
   constructor() {
     if (typeof window !== 'undefined') {
       this.initContext();
-      // Pre-warm audio buffers
       this.preloadAllLines();
+      this.preloadMoonlight();
     }
   }
 
@@ -47,6 +58,64 @@ export class JigsawVoiceEngine {
     }
   }
 
+  // Pre-load Beethoven's Moonlight Sonata into an AudioBuffer for zero-block autoplay
+  public preloadMoonlight() {
+    void this.loadMoonlightBuffer().catch(() => {});
+  }
+
+  private async decodeArrayBuffer(ctx: AudioContext, arrayBuf: ArrayBuffer): Promise<AudioBuffer> {
+    return new Promise<AudioBuffer>((resolve, reject) => {
+      try {
+        const decodePromise = ctx.decodeAudioData(
+          arrayBuf.slice(0),
+          buf => resolve(buf),
+          err => reject(err)
+        );
+        if (decodePromise && typeof decodePromise.then === 'function') {
+          decodePromise.then(resolve).catch(reject);
+        }
+      } catch (e) {
+        reject(e);
+      }
+    });
+  }
+
+  private async loadMoonlightBuffer(): Promise<AudioBuffer | null> {
+    if (this.moonlightBuffer) {
+      return this.moonlightBuffer;
+    }
+    if (this.moonlightLoadPromise) {
+      return this.moonlightLoadPromise;
+    }
+
+    const promise = (async () => {
+      const ctx = this.initContext();
+      if (!ctx) return null;
+
+      try {
+        let resp = await fetch('./audio/moonlight_sonata.mp3');
+        if (!resp.ok) {
+          resp = await fetch('./audio/moonlight_sonata.ogg');
+        }
+        if (!resp.ok) {
+          this.moonlightLoadPromise = null;
+          return null;
+        }
+        const arrayBuf = await resp.arrayBuffer();
+        const audioBuf = await this.decodeArrayBuffer(ctx, arrayBuf);
+        this.moonlightBuffer = audioBuf;
+        return audioBuf;
+      } catch (err) {
+        console.warn('Moonlight Sonata preload note:', err);
+        this.moonlightLoadPromise = null;
+        return null;
+      }
+    })();
+
+    this.moonlightLoadPromise = promise;
+    return promise;
+  }
+
   private async loadLineBuffer(lineIdx: number): Promise<AudioBuffer | null> {
     if (this.buffers.has(lineIdx)) {
       return this.buffers.get(lineIdx)!;
@@ -59,7 +128,6 @@ export class JigsawVoiceEngine {
       const ctx = this.initContext();
       if (!ctx) return null;
 
-      // Prefer WAV for instant uncompressed PCM decode, fallback to MP3
       const wavUrl = `./audio/jigsaw/line_${lineIdx}.wav`;
       const mp3Url = `./audio/jigsaw/line_${lineIdx}.mp3`;
 
@@ -74,23 +142,7 @@ export class JigsawVoiceEngine {
         }
 
         const arrayBuf = await resp.arrayBuffer();
-
-        // Cross-browser decode supporting both promise and legacy callback
-        const audioBuf = await new Promise<AudioBuffer>((resolve, reject) => {
-          try {
-            const decodePromise = ctx.decodeAudioData(
-              arrayBuf.slice(0),
-              (buf) => resolve(buf),
-              (err) => reject(err)
-            );
-            if (decodePromise && typeof decodePromise.then === 'function') {
-              decodePromise.then(resolve).catch(reject);
-            }
-          } catch (e) {
-            reject(e);
-          }
-        });
-
+        const audioBuf = await this.decodeArrayBuffer(ctx, arrayBuf);
         this.buffers.set(lineIdx, audioBuf);
         return audioBuf;
       } catch (err) {
@@ -113,13 +165,17 @@ export class JigsawVoiceEngine {
       if (ctx.state === 'suspended') {
         await ctx.resume();
       }
-      // Play a 1-sample silent sound to permanently unrestrict iOS Safari audio
+      // Play a 1-sample silent sound to permanently unrestrict iOS Safari / Chrome audio
       const silentBuf = ctx.createBuffer(1, 1, 22050);
       const silentSrc = ctx.createBufferSource();
       silentSrc.buffer = silentBuf;
       silentSrc.connect(ctx.destination);
       silentSrc.start(0);
       this.isUnlocked = true;
+
+      // Begin warming all buffers immediately
+      this.preloadAllLines();
+      this.preloadMoonlight();
       return true;
     } catch (err) {
       console.warn('Web Audio unlock note:', err);
@@ -128,7 +184,159 @@ export class JigsawVoiceEngine {
   }
 
   public isReady(): boolean {
-    return this.isUnlocked && this.ctx?.state === 'running';
+    return (this.isUnlocked && this.ctx?.state === 'running') || this.ctx?.state === 'running';
+  }
+
+  public isMoonlightPlaying(): boolean {
+    return this.moonlightPlaying;
+  }
+
+  public async startMoonlight(
+    volume: number = 0.28,
+    playbackRate: number = 0.88,
+    muted: boolean = false
+  ): Promise<boolean> {
+    this.moonlightVolume = Math.max(0, Math.min(1, volume));
+    this.moonlightMuted = muted;
+
+    if (this.moonlightPlaying && (this.moonlightSource || this.moonlightHtmlAudio)) {
+      this.setMoonlightVolume(this.moonlightVolume);
+      this.setMoonlightMuted(this.moonlightMuted);
+      return true;
+    }
+
+    const ctx = this.initContext();
+    if (ctx && ctx.state === 'suspended') {
+      try {
+        await ctx.resume();
+      } catch {}
+    }
+
+    // Prefer unlocked Web Audio Buffer playback so async countdown transitions never get autoplay-blocked
+    if (ctx && ctx.state === 'running') {
+      let buffer = this.moonlightBuffer;
+      if (!buffer) {
+        buffer = await this.loadMoonlightBuffer();
+      }
+      if (buffer) {
+        try {
+          this.stopMoonlightSourcesOnly();
+          const source = ctx.createBufferSource();
+          source.buffer = buffer;
+          source.loop = true;
+          source.playbackRate.setValueAtTime(playbackRate, ctx.currentTime);
+
+          const gainNode = ctx.createGain();
+          gainNode.gain.setValueAtTime(
+            this.moonlightMuted ? 0 : this.moonlightVolume,
+            ctx.currentTime
+          );
+
+          source.connect(gainNode);
+          gainNode.connect(ctx.destination);
+
+          this.moonlightSource = source;
+          this.moonlightGain = gainNode;
+          this.moonlightPlaying = true;
+          source.start(0);
+          return true;
+        } catch (err) {
+          console.warn('Moonlight Web Audio start note:', err);
+        }
+      }
+    }
+
+    // Secondary fallback: HTMLAudioElement
+    try {
+      if (!this.moonlightHtmlAudio) {
+        const audio = new Audio('./audio/moonlight_sonata.mp3');
+        audio.loop = true;
+        this.moonlightHtmlAudio = audio;
+      }
+      const audio = this.moonlightHtmlAudio;
+      audio.playbackRate = playbackRate;
+      audio.volume = this.moonlightMuted ? 0 : this.moonlightVolume;
+      audio.muted = this.moonlightMuted;
+      await audio.play();
+      this.moonlightPlaying = true;
+      return true;
+    } catch (err) {
+      console.warn('Moonlight HTMLAudio play note:', err);
+      this.moonlightPlaying = false;
+      return false;
+    }
+  }
+
+  private stopMoonlightSourcesOnly() {
+    if (this.moonlightSource) {
+      try {
+        this.moonlightSource.stop(0);
+        this.moonlightSource.disconnect();
+      } catch {}
+      this.moonlightSource = null;
+    }
+    if (this.moonlightGain) {
+      try {
+        this.moonlightGain.disconnect();
+      } catch {}
+      this.moonlightGain = null;
+    }
+    if (this.moonlightHtmlAudio) {
+      try {
+        this.moonlightHtmlAudio.pause();
+      } catch {}
+    }
+  }
+
+  public pauseMoonlight() {
+    this.stopMoonlightSourcesOnly();
+    this.moonlightPlaying = false;
+  }
+
+  public stopMoonlight() {
+    this.stopMoonlightSourcesOnly();
+    if (this.moonlightHtmlAudio) {
+      try {
+        this.moonlightHtmlAudio.currentTime = 0;
+      } catch {}
+      this.moonlightHtmlAudio = null;
+    }
+    this.moonlightPlaying = false;
+  }
+
+  public setMoonlightVolume(volume: number) {
+    this.moonlightVolume = Math.max(0, Math.min(1, volume));
+    if (this.moonlightGain && this.ctx) {
+      try {
+        this.moonlightGain.gain.setValueAtTime(
+          this.moonlightMuted ? 0 : this.moonlightVolume,
+          this.ctx.currentTime
+        );
+      } catch {}
+    }
+    if (this.moonlightHtmlAudio) {
+      try {
+        this.moonlightHtmlAudio.volume = this.moonlightMuted ? 0 : this.moonlightVolume;
+      } catch {}
+    }
+  }
+
+  public setMoonlightMuted(muted: boolean) {
+    this.moonlightMuted = muted;
+    if (this.moonlightGain && this.ctx) {
+      try {
+        this.moonlightGain.gain.setValueAtTime(
+          muted ? 0 : this.moonlightVolume,
+          this.ctx.currentTime
+        );
+      } catch {}
+    }
+    if (this.moonlightHtmlAudio) {
+      try {
+        this.moonlightHtmlAudio.muted = muted;
+        this.moonlightHtmlAudio.volume = muted ? 0 : this.moonlightVolume;
+      } catch {}
+    }
   }
 
   public stop() {
@@ -212,7 +420,6 @@ export class JigsawVoiceEngine {
       if (buffer) {
         try {
           const source = ctx.createBufferSource();
-          // CRITICAL FIX: Explicitly assign the decoded audio buffer
           source.buffer = buffer;
           source.playbackRate.setValueAtTime(Math.max(0.5, Math.min(2.0, speed)), ctx.currentTime);
 
@@ -223,11 +430,9 @@ export class JigsawVoiceEngine {
           bassBoost.Q.setValueAtTime(1.2, ctx.currentTime);
           bassBoost.gain.setValueAtTime(4.0, ctx.currentTime);
 
-          // Master volume gain node
           const gainNode = ctx.createGain();
           gainNode.gain.setValueAtTime(this.currentVolume, ctx.currentTime);
 
-          // Connect: source -> bassBoost -> gainNode -> destination
           source.connect(bassBoost);
           bassBoost.connect(gainNode);
           gainNode.connect(ctx.destination);
@@ -275,7 +480,7 @@ export class JigsawVoiceEngine {
           .then(() => {
             if (onStart) onStart();
           })
-          .catch((err) => {
+          .catch(err => {
             console.warn('HTMLAudio play blocked/failed:', err);
             this.activeHtmlAudio = null;
             if (onError) onError();

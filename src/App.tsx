@@ -13,6 +13,7 @@ import { AccessibilitySettings } from './game/types';
 import { CREATOR_PROFILE, PORTFOLIO_PROJECTS } from './data/portfolioData';
 import { getLeaderboard } from './game/leaderboard';
 import { soundEngine } from './game/audio';
+import { jigsawVoiceEngine } from './game/jigsawVoiceEngine';
 import {
   Gamepad2,
   Trophy,
@@ -234,7 +235,16 @@ export default function App() {
 
   const CLICK_TRIGGER_THRESHOLD = 3;
 
+  const handleUnlockEntryAudio = () => {
+    if (settings.soundEnabled) {
+      soundEngine.unmute();
+    }
+    soundEngine.resumeContext();
+    void jigsawVoiceEngine.unlock();
+  };
+
   const handleWhitePortfolioClick = () => {
+    handleUnlockEntryAudio();
     if (transitionPhase !== 'browsing') return;
     const nextCount = cvClickCount + 1;
     setCvClickCount(nextCount);
@@ -318,6 +328,7 @@ export default function App() {
       <>
         <LuxuryWhiteCVPortfolio
           onRegisterClick={handleWhitePortfolioClick}
+          onPortalEnter={handleUnlockEntryAudio}
           reducedMotion={settings.reducedMotion}
         />
         <ProtocolTransitionHUD
@@ -326,6 +337,7 @@ export default function App() {
           parodyMessageIndex={parodyMessageIndex}
           onDismissParodyFlash={() => setTransitionPhase('countdown')}
           onSkipToStaticNow={() => {
+            handleUnlockEntryAudio();
             setCountdownSeconds(0);
             setTransitionPhase('static_burst');
           }}

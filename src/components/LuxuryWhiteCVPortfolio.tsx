@@ -13,7 +13,6 @@ import {
   FileText,
   Mail,
   MapPin,
-  Palette,
   Phone,
   Play,
   QrCode,
@@ -21,10 +20,12 @@ import {
   X,
 } from 'lucide-react';
 import { CREATOR_PROFILE } from '../data/portfolioData';
+import { soundEngine } from '../game/audio';
 import heroAtelierImg from '../assets/images/hero_editorial_atelier_1795821801488.jpg';
 
 interface LuxuryWhiteCVPortfolioProps {
   onRegisterClick: () => void;
+  onPortalEnter?: () => void;
   reducedMotion?: boolean;
 }
 
@@ -589,8 +590,27 @@ const RevealBlock: React.FC<{
 
 export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
   onRegisterClick,
+  onPortalEnter,
   reducedMotion = false,
 }) => {
+  const [atelierEntered, setAtelierEntered] = useState<boolean>(false);
+  const [portalTransitioning, setPortalTransitioning] = useState<boolean>(false);
+  const [navOpened, setNavOpened] = useState<boolean>(false);
+  const [portalHover, setPortalHover] = useState<boolean>(false);
+  const [portalPointer, setPortalPointer] = useState<{ rx: number; ry: number; px: number; py: number }>({
+    rx: 0,
+    ry: 0,
+    px: 50,
+    py: 50,
+  });
+
+  const [heroLensMode, setHeroLensMode] = useState<'silver' | 'chroma' | 'fibonacci'>('silver');
+  const [heroPointer, setHeroPointer] = useState<{ x: number; y: number; active: boolean }>({
+    x: 50,
+    y: 50,
+    active: false,
+  });
+
   const [qrCodeUrl, setQrCodeUrl] = useState<string>('');
   const [heroMotionHovered, setHeroMotionHovered] = useState<boolean>(false);
   const [heroStageTab, setHeroStageTab] = useState<'motion' | 'qr'>('motion');
@@ -686,7 +706,7 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
       ? EXPERIENCE_ROLES
       : EXPERIENCE_ROLES.filter(r => r.group === activeRoleFilter);
 
-  const getFibonacciGridClass = (study: FeaturedCaseStudy, index: number) => {
+  const getFibonacciGridClass = (_study: FeaturedCaseStudy, index: number) => {
     if (activeWorkFilter !== 'all') {
       if (filteredStudies.length === 1) return 'lg:col-span-13';
       if (filteredStudies.length === 3) {
@@ -705,6 +725,219 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
     return 'lg:col-span-8';
   };
 
+  const handleOpenAtelier = () => {
+    if (portalTransitioning || atelierEntered) return;
+    onPortalEnter?.();
+    soundEngine.playClick();
+    if (reducedMotion) {
+      setAtelierEntered(true);
+      setNavOpened(true);
+      return;
+    }
+    setPortalTransitioning(true);
+    window.setTimeout(() => {
+      setAtelierEntered(true);
+      setPortalTransitioning(false);
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+          setNavOpened(true);
+        });
+      });
+    }, 520);
+  };
+
+  const handlePortalPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (reducedMotion || e.pointerType !== 'mouse') return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const nx = (e.clientX - rect.left) / Math.max(1, rect.width);
+    const ny = (e.clientY - rect.top) / Math.max(1, rect.height);
+    setPortalPointer({
+      rx: (0.5 - ny) * 14,
+      ry: (nx - 0.5) * 14,
+      px: nx * 100,
+      py: ny * 100,
+    });
+  };
+
+  const handleHeroPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (reducedMotion || e.pointerType !== 'mouse') return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 100;
+    const y = ((e.clientY - rect.top) / Math.max(1, rect.height)) * 100;
+    setHeroPointer({ x, y, active: true });
+  };
+
+  const isHeroFullChroma = chromaUnlockedAll || heroLensMode !== 'silver';
+  const showFibonacciOverlay = heroLensMode === 'fibonacci' || heroMotionHovered || chromaUnlockedAll;
+
+  if (!atelierEntered) {
+    return (
+      <div
+        onPointerMove={handlePortalPointerMove}
+        onPointerLeave={() => setPortalPointer({ rx: 0, ry: 0, px: 50, py: 50 })}
+        className={`min-h-[100dvh] w-full max-w-full bg-white text-[#0f172a] font-sans-clean antialiased flex flex-col justify-between px-4 sm:px-8 lg:px-12 py-6 sm:py-10 relative overflow-hidden select-none transition-all duration-500 ${
+          portalTransitioning ? 'opacity-0 scale-[1.03]' : 'opacity-100 scale-100'
+        }`}
+      >
+        {/* Whisper Studio Background Monogram Film */}
+        <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
+          <video
+            src="./assets/aistudio/background-loop_61a5c01d.mp4"
+            autoPlay
+            loop
+            muted
+            playsInline
+            className={`w-full h-full object-cover transition-all duration-1000 ${
+              portalHover ? 'opacity-[0.1] grayscale-0 contrast-105' : 'opacity-[0.045] grayscale contrast-125'
+            }`}
+          />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.68)_0%,rgba(255,255,255,0.96)_68%,#ffffff_100%)]" />
+        </div>
+
+        {/* Cursor-Reactive Studio Sheen */}
+        {!reducedMotion && (
+          <div
+            aria-hidden="true"
+            className="hidden sm:block absolute inset-0 pointer-events-none transition-opacity duration-500"
+            style={{
+              background: `radial-gradient(560px circle at ${portalPointer.px}% ${portalPointer.py}%, rgba(190, 18, 60, 0.055), rgba(2, 132, 199, 0.03) 38%, transparent 72%)`,
+            }}
+          />
+        )}
+
+        {/* Architectural Perimeter Frame */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-3 sm:inset-6 lg:inset-8 border border-slate-200/80 rounded-2xl"
+        />
+
+        {/* Quiet Corner Signatures — Navigation stays hidden until emblem is clicked */}
+        <div className="relative z-10 flex items-center justify-between gap-4 px-2 sm:px-4 pt-1 text-[11px] sm:text-xs font-medium tracking-[0.14em] uppercase text-slate-500">
+          <span className="text-[#0f172a] font-semibold">Jonathan Coke</span>
+          <span>London Atelier · φ 1.618</span>
+        </div>
+
+        {/* Center Focal Interactive Sculptural Emblem Button */}
+        <div className="relative z-10 flex-1 flex flex-col items-center justify-center py-8 sm:py-12">
+          <button
+            id="atelier-entrance-emblem-btn"
+            type="button"
+            onClick={handleOpenAtelier}
+            onMouseEnter={() => setPortalHover(true)}
+            onMouseLeave={() => setPortalHover(false)}
+            aria-label="Enter Jonathan Coke portfolio and open navigation"
+            className="group relative flex flex-col items-center justify-center focus-visible:outline-2 focus-visible:outline-[#0284c7] cursor-pointer"
+          >
+            {/* Precision 3D Perspective Medallion */}
+            <div
+              style={
+                reducedMotion
+                  ? undefined
+                  : {
+                      transform: `perspective(1000px) rotateX(${portalPointer.rx}deg) rotateY(${portalPointer.ry}deg) scale(${
+                        portalTransitioning ? 1.14 : portalHover ? 1.03 : 1
+                      })`,
+                      transition: 'transform 380ms cubic-bezier(0.16, 1, 0.3, 1)',
+                    }
+              }
+              className="relative w-52 h-52 sm:w-64 sm:h-64 rounded-full flex items-center justify-center"
+            >
+              {/* Outer Orbiting Gauge Ring */}
+              <svg
+                viewBox="0 0 260 260"
+                className="atelier-orbit-slow absolute inset-0 w-full h-full pointer-events-none"
+                aria-hidden="true"
+              >
+                <circle
+                  cx="130"
+                  cy="130"
+                  r="125"
+                  fill="none"
+                  stroke={portalHover ? '#be123c' : '#cbd5e1'}
+                  strokeWidth="1"
+                  strokeDasharray="4 8"
+                  className="transition-colors duration-500"
+                />
+                <circle cx="130" cy="5" r="2.5" fill={portalHover ? '#be123c' : '#0f172a'} />
+                <circle cx="130" cy="255" r="2.5" fill={portalHover ? '#0284c7' : '#94a3b8'} />
+              </svg>
+
+              {/* Inner Counter-Rotating Fibonacci Ring */}
+              <svg
+                viewBox="0 0 260 260"
+                className="atelier-orbit-reverse absolute inset-4 w-[calc(100%-2rem)] h-[calc(100%-2rem)] pointer-events-none"
+                aria-hidden="true"
+              >
+                <circle
+                  cx="130"
+                  cy="130"
+                  r="122"
+                  fill="none"
+                  stroke={portalHover ? '#0284c7' : '#e2e8f0'}
+                  strokeWidth="1"
+                  strokeDasharray="64 18 12 18"
+                  className="transition-colors duration-500"
+                />
+              </svg>
+
+              {/* Sculpted Optical Glass Aperture Disc */}
+              <div
+                className={`relative w-36 h-36 sm:w-44 sm:h-44 rounded-full border bg-white/95 backdrop-blur-xl flex items-center justify-center transition-all duration-500 ${
+                  portalHover
+                    ? 'border-[#0f172a] shadow-[0_32px_70px_-20px_rgba(190,18,60,0.28)]'
+                    : 'border-slate-200 shadow-[0_24px_60px_-22px_rgba(15,23,42,0.16)]'
+                }`}
+              >
+                {/* Specular Surface Sheen */}
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 rounded-full bg-gradient-to-tr from-slate-100/80 via-transparent to-white pointer-events-none"
+                />
+
+                <img
+                  src="./image.png?v=3"
+                  alt="Jonathan Coke Official C/J Monogram"
+                  className={`relative z-10 w-16 h-20 sm:w-20 sm:h-24 object-contain transition-all duration-700 ease-out ${
+                    portalHover
+                      ? 'grayscale-0 scale-108 drop-shadow-[0_12px_20px_rgba(15,23,42,0.18)]'
+                      : 'grayscale contrast-125 scale-100'
+                  }`}
+                  referrerPolicy="no-referrer"
+                />
+              </div>
+            </div>
+
+            {/* Typographic Signature & Click-to-Open Trigger */}
+            <div className="mt-8 sm:mt-10 text-center space-y-3 max-w-md px-4">
+              <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">
+                25 Years · Design, Motion &amp; Augmented Reality
+              </p>
+              <h1 className="text-3xl sm:text-5xl font-extrabold tracking-[-0.03em] text-[#0f172a]">
+                Jonathan{' '}
+                <span className="font-editorial italic font-semibold text-slate-600 group-hover:text-[#be123c] transition-colors duration-500">
+                  Coke
+                </span>
+              </h1>
+              <div className="pt-2 flex justify-center">
+                <span className="inline-flex items-center gap-2.5 px-6 py-3 rounded-xl bg-[#0f172a] group-hover:bg-[#be123c] text-white text-xs sm:text-sm font-semibold tracking-wide transition-all duration-300 shadow-sm group-hover:shadow-lg whitespace-nowrap">
+                  <span>Enter Portfolio &amp; Open Navigation</span>
+                  <ArrowUpRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </span>
+              </div>
+            </div>
+          </button>
+        </div>
+
+        {/* Quiet Footer Credential Line */}
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 px-2 sm:px-4 pb-1 text-[11px] sm:text-xs text-slate-500">
+          <span>2x PPA Awards Finalist · UK Sector-First AR</span>
+          <span className="text-slate-400">Select emblem to unveil exhibition</span>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div
       onClickCapture={() => onRegisterClick()}
@@ -718,8 +951,12 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
         />
       </div>
 
-      {/* 3-ZONE LUXURY EDITORIAL TOP BAR — LOGO TOP LEFT, NAVIGATION & ACTION TOP RIGHT */}
-      <header className="sticky top-0 z-40 bg-white/94 backdrop-blur-xl border-b border-slate-200/80">
+      {/* 3-ZONE LUXURY EDITORIAL TOP BAR — UNFOLDS OPEN AFTER CLICKING ENTRANCE EMBLEM */}
+      <header
+        className={`sticky top-0 z-40 bg-white/94 backdrop-blur-xl border-b border-slate-200/80 transition-all duration-700 ease-out ${
+          navOpened ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4'
+        }`}
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 h-16 sm:h-20 flex items-center justify-between gap-3 sm:gap-8">
           {/* Zone 1 (Top Left): Brand Logo + Wordmark */}
           <button
@@ -738,34 +975,49 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
             </span>
           </button>
 
-          {/* Top Right Cluster: Zone 2 (Nav Links) + Zone 3 (Primary CTA) */}
+          {/* Top Right Cluster: Zone 2 (Staggered Opening Nav Links) + Zone 3 (Primary CTA) */}
           <div className="flex items-center gap-4 sm:gap-8 ml-auto shrink-0">
-            <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600">
+            <nav
+              aria-label="Primary navigation"
+              className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600"
+            >
               <button
                 type="button"
                 onClick={() => scrollToSection('cv-selected-works')}
-                className="relative py-1 whitespace-nowrap shrink-0 hover:text-[#0f172a] transition-colors after:content-[''] after:absolute after:left-0 after:bottom-0 after:h-[1.5px] after:w-0 after:bg-[#be123c] hover:after:w-full after:transition-all after:duration-200 cursor-pointer"
+                style={{ transitionDelay: navOpened ? '80ms' : '0ms' }}
+                className={`relative py-1 whitespace-nowrap shrink-0 hover:text-[#0f172a] transition-all duration-500 after:content-[''] after:absolute after:left-0 after:bottom-0 after:h-[1.5px] after:w-0 after:bg-[#be123c] hover:after:w-full after:transition-all after:duration-200 cursor-pointer ${
+                  navOpened ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-2'
+                }`}
               >
                 Selected Work
               </button>
               <button
                 type="button"
                 onClick={() => scrollToSection('cv-heart-neuro')}
-                className="relative py-1 whitespace-nowrap shrink-0 hover:text-[#0f172a] transition-colors after:content-[''] after:absolute after:left-0 after:bottom-0 after:h-[1.5px] after:w-0 after:bg-[#be123c] hover:after:w-full after:transition-all after:duration-200 cursor-pointer"
+                style={{ transitionDelay: navOpened ? '140ms' : '0ms' }}
+                className={`relative py-1 whitespace-nowrap shrink-0 hover:text-[#0f172a] transition-all duration-500 after:content-[''] after:absolute after:left-0 after:bottom-0 after:h-[1.5px] after:w-0 after:bg-[#be123c] hover:after:w-full after:transition-all after:duration-200 cursor-pointer ${
+                  navOpened ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-2'
+                }`}
               >
                 Heart Neuro
               </button>
               <button
                 type="button"
                 onClick={() => scrollToSection('cv-dossier')}
-                className="relative py-1 whitespace-nowrap shrink-0 hover:text-[#0f172a] transition-colors after:content-[''] after:absolute after:left-0 after:bottom-0 after:h-[1.5px] after:w-0 after:bg-[#0284c7] hover:after:w-full after:transition-all after:duration-200 cursor-pointer"
+                style={{ transitionDelay: navOpened ? '200ms' : '0ms' }}
+                className={`relative py-1 whitespace-nowrap shrink-0 hover:text-[#0f172a] transition-all duration-500 after:content-[''] after:absolute after:left-0 after:bottom-0 after:h-[1.5px] after:w-0 after:bg-[#0284c7] hover:after:w-full after:transition-all after:duration-200 cursor-pointer ${
+                  navOpened ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-2'
+                }`}
               >
                 Curriculum Vitae
               </button>
               <button
                 type="button"
                 onClick={() => scrollToSection('cv-capabilities')}
-                className="relative py-1 whitespace-nowrap shrink-0 hover:text-[#0f172a] transition-colors after:content-[''] after:absolute after:left-0 after:bottom-0 after:h-[1.5px] after:w-0 after:bg-[#0284c7] hover:after:w-full after:transition-all after:duration-200 cursor-pointer"
+                style={{ transitionDelay: navOpened ? '260ms' : '0ms' }}
+                className={`relative py-1 whitespace-nowrap shrink-0 hover:text-[#0f172a] transition-all duration-500 after:content-[''] after:absolute after:left-0 after:bottom-0 after:h-[1.5px] after:w-0 after:bg-[#0284c7] hover:after:w-full after:transition-all after:duration-200 cursor-pointer ${
+                  navOpened ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-2'
+                }`}
               >
                 Credentials
               </button>
@@ -774,7 +1026,10 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
             <a
               href="./assets/aistudio/JONNY_COKE_-_CV_ec387706.pdf"
               download="JONNY_COKE_CV.pdf"
-              className="inline-flex items-center gap-1.5 sm:gap-2 px-3.5 py-2 sm:px-5 sm:py-2.5 rounded-lg bg-[#0f172a] hover:bg-[#be123c] text-white text-xs font-semibold tracking-wide transition-colors duration-300 whitespace-nowrap shrink-0"
+              style={{ transitionDelay: navOpened ? '320ms' : '0ms' }}
+              className={`inline-flex items-center gap-1.5 sm:gap-2 px-3.5 py-2 sm:px-5 sm:py-2.5 rounded-lg bg-[#0f172a] hover:bg-[#be123c] text-white text-xs font-semibold tracking-wide transition-all duration-500 whitespace-nowrap shrink-0 ${
+                navOpened ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-2'
+              }`}
             >
               <Download className="w-3.5 h-3.5" />
               <span>Download CV</span>
@@ -787,7 +1042,9 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
         {/* Compact Mobile Quick-Navigation Row */}
         <nav
           aria-label="Mobile sections"
-          className="md:hidden border-b border-slate-100 bg-white px-4 py-2.5 flex items-center justify-between gap-2 text-xs font-medium text-slate-600 overflow-x-auto"
+          className={`md:hidden border-b border-slate-100 bg-white px-4 py-2.5 flex items-center justify-between gap-2 text-xs font-medium text-slate-600 overflow-x-auto transition-all duration-500 ${
+            navOpened ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-2'
+          }`}
         >
           <button
             type="button"
@@ -818,25 +1075,55 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
             Credentials
           </button>
         </nav>
-        {/* SECTION 1A: 4K CINEMATIC HERO IMAGE AT THE VERY TOP OF THE CONTENT */}
+
+        {/* SECTION 1A: 4K CINEMATIC INTERACTIVE HERO WITH OPTICAL COLOUR APERTURE & STUDIO CONFIGURATOR */}
         <section
           onMouseEnter={() => setHeroMotionHovered(true)}
-          onMouseLeave={() => setHeroMotionHovered(false)}
+          onMouseLeave={() => {
+            setHeroMotionHovered(false);
+            setHeroPointer(prev => ({ ...prev, active: false }));
+          }}
           className="bg-white pt-4 sm:pt-8 lg:pt-10 pb-8 sm:pb-12 lg:pb-14 w-full"
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12">
-            <div className="group/hero relative w-full rounded-xl sm:rounded-2xl overflow-hidden border border-slate-200 bg-slate-900 min-h-[420px] sm:min-h-[480px] lg:min-h-[540px] flex flex-col justify-between">
-              {/* 4K Cinematic Studio Exhibition Hero Photography — Monochrome Slate at Rest -> Full Studio Colour on Hover */}
+            <div
+              onPointerMove={handleHeroPointerMove}
+              onPointerLeave={() => setHeroPointer(prev => ({ ...prev, active: false }))}
+              className="group/hero relative w-full rounded-xl sm:rounded-2xl overflow-hidden border border-slate-200 bg-slate-900 min-h-[420px] sm:min-h-[480px] lg:min-h-[560px] flex flex-col justify-between shadow-[0_32px_90px_-36px_rgba(15,23,42,0.35)]"
+            >
+              {/* Base 4K Studio Photography Layer */}
               <img
                 src={heroAtelierImg}
                 alt="Jonathan Coke minimalist London editorial design and art direction atelier"
-                className={`absolute inset-0 w-full h-full object-cover object-center transition-all duration-1000 ease-out group-hover/hero:scale-[1.025] ${
-                  chromaUnlockedAll || heroMotionHovered
+                style={
+                  reducedMotion || !heroPointer.active
+                    ? undefined
+                    : {
+                        transform: `scale(1.035) translate3d(${(50 - heroPointer.x) * 0.12}px, ${(50 - heroPointer.y) * 0.12}px, 0)`,
+                      }
+                }
+                className={`absolute inset-0 w-full h-full object-cover object-center transition-all duration-700 ease-out ${
+                  isHeroFullChroma
                     ? 'grayscale-0 contrast-105 brightness-100'
                     : 'grayscale contrast-[1.08] brightness-[0.98]'
                 }`}
                 referrerPolicy="no-referrer"
               />
+
+              {/* Interactive Optical Colour-Aperture Lens (Reveals 4K full colour right beneath desktop cursor in Silver mode) */}
+              {!isHeroFullChroma && !reducedMotion && heroPointer.active && (
+                <img
+                  src={heroAtelierImg}
+                  alt=""
+                  aria-hidden="true"
+                  style={{
+                    transform: `scale(1.035) translate3d(${(50 - heroPointer.x) * 0.12}px, ${(50 - heroPointer.y) * 0.12}px, 0)`,
+                    clipPath: `circle(155px at ${heroPointer.x}% ${heroPointer.y}%)`,
+                  }}
+                  className="hidden md:block absolute inset-0 w-full h-full object-cover object-center pointer-events-none contrast-105 brightness-105 transition-transform duration-300 ease-out"
+                  referrerPolicy="no-referrer"
+                />
+              )}
 
               {/* Subtle Fibonacci Golden Spiral Architectural Overlay */}
               <svg
@@ -844,37 +1131,71 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
                 fill="none"
                 preserveAspectRatio="xMidYMid slice"
                 className={`absolute inset-0 w-full h-full pointer-events-none select-none transition-opacity duration-700 ${
-                  chromaUnlockedAll || heroMotionHovered ? 'opacity-45' : 'opacity-25'
+                  showFibonacciOverlay ? 'opacity-65' : 'opacity-25'
                 }`}
                 aria-hidden="true"
               >
-                <line x1="803" y1="0" x2="803" y2="600" stroke="#ffffff" strokeOpacity="0.35" strokeWidth="1" />
-                <line x1="803" y1="371" x2="1300" y2="371" stroke="#ffffff" strokeOpacity="0.35" strokeWidth="1" />
+                <line x1="803" y1="0" x2="803" y2="600" stroke="#ffffff" strokeOpacity="0.4" strokeWidth="1" />
+                <line x1="803" y1="371" x2="1300" y2="371" stroke="#ffffff" strokeOpacity="0.4" strokeWidth="1" />
+                <circle
+                  cx="803"
+                  cy="371"
+                  r="142"
+                  stroke={heroLensMode === 'fibonacci' ? '#fb7185' : '#ffffff'}
+                  strokeOpacity="0.35"
+                  strokeDasharray="4 6"
+                  strokeWidth="1"
+                />
                 <path
                   d="M 803 600 A 600 600 0 0 1 203 0 M 803 0 A 371 371 0 0 1 1174 371 A 229 229 0 0 1 945 600 A 142 142 0 0 1 803 458"
-                  stroke={chromaUnlockedAll || heroMotionHovered ? '#fb7185' : '#ffffff'}
-                  strokeOpacity={chromaUnlockedAll || heroMotionHovered ? '0.45' : '0.3'}
-                  strokeWidth="1.25"
+                  stroke={showFibonacciOverlay ? '#fb7185' : '#ffffff'}
+                  strokeOpacity={heroLensMode === 'fibonacci' ? '0.85' : '0.42'}
+                  strokeWidth={heroLensMode === 'fibonacci' ? '1.75' : '1.25'}
                 />
               </svg>
 
               {/* Measured Scrim for WCAG AA/AAA Contrast Across All Luminance Frames */}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/88 via-black/45 to-black/25 pointer-events-none" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/88 via-black/45 to-black/30 pointer-events-none" />
               <div className="hidden sm:block absolute inset-0 bg-gradient-to-r from-black/65 via-black/20 to-transparent pointer-events-none" />
 
-              {/* Top Editorial Bar inside 4K Frame (Flex flow prevents overlap on mobile) */}
-              <div className="relative z-10 p-4 sm:px-8 sm:pt-7 lg:px-12 lg:pt-8 flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs text-white/90">
+              {/* Top Editorial Bar + Interactive Studio Finish Dial (Mercedes / Tesla / Apple Configurator Feel) */}
+              <div className="relative z-10 p-4 sm:px-8 sm:pt-7 lg:px-12 lg:pt-8 flex flex-wrap items-center justify-between gap-3 text-[11px] sm:text-xs text-white/90">
                 <span className="font-medium tracking-[0.1em] sm:tracking-[0.16em] uppercase">
                   London Atelier · Senior Design
                 </span>
-                <button
-                  type="button"
-                  onClick={() => setChromaUnlockedAll(prev => !prev)}
-                  className="inline-flex items-center gap-1.5 font-semibold text-white/95 hover:text-white transition-colors cursor-pointer whitespace-nowrap"
+
+                <div
+                  role="group"
+                  aria-label="Studio optical finish"
+                  className="inline-flex items-center gap-1 p-1 rounded-xl bg-black/45 backdrop-blur-md border border-white/20 max-w-full overflow-x-auto"
                 >
-                  <Palette className="w-3.5 h-3.5" />
-                  <span>{chromaUnlockedAll ? 'Greyscale' : 'Reveal Colour'}</span>
-                </button>
+                  {[
+                    { id: 'silver', label: 'Silver Film' },
+                    { id: 'chroma', label: 'Studio Chroma' },
+                    { id: 'fibonacci', label: 'Golden Ratio φ' },
+                  ].map(mode => {
+                    const active =
+                      (chromaUnlockedAll && mode.id === 'chroma') ||
+                      (!chromaUnlockedAll && heroLensMode === mode.id);
+                    return (
+                      <button
+                        key={mode.id}
+                        type="button"
+                        onClick={() => {
+                          setHeroLensMode(mode.id as typeof heroLensMode);
+                          setChromaUnlockedAll(mode.id !== 'silver');
+                        }}
+                        className={`px-2.5 sm:px-3 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
+                          active
+                            ? 'bg-white text-[#0f172a] shadow-xs'
+                            : 'text-white/80 hover:text-white'
+                        }`}
+                      >
+                        {mode.label}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
               {/* Bottom Typographic Focal Anchor inside 4K Hero */}
@@ -1816,6 +2137,17 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
             >
               jonnycoke.com
             </a>
+            <button
+              type="button"
+              onClick={() => {
+                setNavOpened(false);
+                setAtelierEntered(false);
+                window.scrollTo({ top: 0, behavior: 'auto' });
+              }}
+              className="text-slate-500 hover:text-[#0f172a] font-medium transition-colors cursor-pointer whitespace-nowrap"
+            >
+              Replay Entrance
+            </button>
           </div>
         </div>
       </footer>

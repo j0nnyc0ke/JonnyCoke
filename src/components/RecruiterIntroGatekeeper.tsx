@@ -56,7 +56,7 @@ export const RecruiterIntroGatekeeper: React.FC<RecruiterIntroGatekeeperProps> =
   const [isSpeaking, setIsSpeaking] = useState<boolean>(false);
   const [autoplayBlocked, setAutoplayBlocked] = useState<boolean>(false);
   const chamberOpacity = 0.66;
-  const [hasUserInteracted, setHasUserInteracted] = useState<boolean>(false);
+  const [hasUserInteracted, setHasUserInteracted] = useState<boolean>(() => jigsawVoiceEngine.isReady());
   const [isMobileDevice, setIsMobileDevice] = useState<boolean>(false);
   const [audioMuted, setAudioMuted] = useState<boolean>(false);
   const [voiceVolume, setVoiceVolume] = useState<number>(0.95); // High clarity Tobin Bell horror voice
@@ -64,9 +64,8 @@ export const RecruiterIntroGatekeeper: React.FC<RecruiterIntroGatekeeperProps> =
   const voiceAudioRef = useRef<HTMLAudioElement | null>(null);
 
   // Beethoven's Moonlight Sonata (Op. 27 No. 2 - Adagio sostenuto) Ambient Accompaniment
-  // Set to a steady, single balanced level (no ducking or volume jumps)
-  const moonlightAudioRef = useRef<HTMLAudioElement | null>(null);
-  const [moonlightVolume, setMoonlightVolume] = useState<number>(0.28); // Steady balanced background level
+  // Driven through the shared unlocked Web Audio AudioContext so autoplay never drops across transitions
+  const [moonlightVolume, setMoonlightVolume] = useState<number>(0.28);
   const [moonlightEnabled, setMoonlightEnabled] = useState<boolean>(true);
   const [musicIsPlaying, setMusicIsPlaying] = useState<boolean>(false);
 
@@ -103,66 +102,36 @@ export const RecruiterIntroGatekeeper: React.FC<RecruiterIntroGatekeeperProps> =
     }
   }, []);
 
-  // Play Moonlight Sonata in the background at a single steady level
+  // Play Moonlight Sonata via unlocked Web Audio AudioBuffer (auto-fallback to HTMLAudio)
   const playMoonlightSonata = (vol = moonlightVolume) => {
     if (typeof window === 'undefined' || !moonlightEnabled) return;
-    try {
-      if (!moonlightAudioRef.current) {
-        const audio = new Audio('./audio/moonlight_sonata.mp3');
-        audio.loop = true;
-        audio.playbackRate = 0.88; // slow, mournful, and eerie
-        audio.volume = audioMuted ? 0 : vol;
-        audio.muted = audioMuted;
-        moonlightAudioRef.current = audio;
-      }
-      const audio = moonlightAudioRef.current;
-      audio.playbackRate = 0.88;
-      audio.volume = audioMuted ? 0 : vol;
-      audio.muted = audioMuted;
-      const playPromise = audio.play();
-      if (playPromise !== undefined) {
-        playPromise
-          .then(() => {
-            setMusicIsPlaying(true);
-            setAutoplayBlocked(false);
-          })
-          .catch((err) => {
-            console.warn('Moonlight Sonata play blocked by autoplay policy:', err);
-            setMusicIsPlaying(false);
-            setAutoplayBlocked(true);
-          });
-      }
-    } catch (err) {
-      console.warn('Moonlight Sonata initialization note:', err);
-    }
+    void jigsawVoiceEngine
+      .startMoonlight(vol, 0.88, audioMuted)
+      .then(started => {
+        if (started) {
+          setMusicIsPlaying(true);
+          setAutoplayBlocked(false);
+        } else {
+          setMusicIsPlaying(false);
+          setAutoplayBlocked(true);
+        }
+      });
   };
 
   const pauseMoonlightSonata = () => {
-    if (moonlightAudioRef.current) {
-      try {
-        moonlightAudioRef.current.pause();
-        setMusicIsPlaying(false);
-      } catch {}
-    }
+    jigsawVoiceEngine.pauseMoonlight();
+    setMusicIsPlaying(false);
   };
 
   const stopMoonlightSonata = () => {
-    if (moonlightAudioRef.current) {
-      try {
-        moonlightAudioRef.current.pause();
-        moonlightAudioRef.current.currentTime = 0;
-        setMusicIsPlaying(false);
-      } catch {}
-      moonlightAudioRef.current = null;
-    }
+    jigsawVoiceEngine.stopMoonlight();
+    setMusicIsPlaying(false);
   };
 
   // Maintain steady, single-level audio without ducking or jumping between lines
   useEffect(() => {
-    if (moonlightAudioRef.current && tapePlaying && !audioMuted && moonlightEnabled) {
-      moonlightAudioRef.current.volume = moonlightVolume;
-      moonlightAudioRef.current.muted = false;
-    }
+    jigsawVoiceEngine.setMoonlightVolume(moonlightVolume);
+    jigsawVoiceEngine.setMoonlightMuted(audioMuted || !moonlightEnabled);
   }, [tapePlaying, audioMuted, moonlightEnabled, moonlightVolume]);
 
   // Keep tapePlayingRef synchronized
@@ -432,7 +401,7 @@ export const RecruiterIntroGatekeeper: React.FC<RecruiterIntroGatekeeperProps> =
       },
       () => {
         console.warn(`Web Audio play blocked or not yet interacted for line_${lineIdx}`);
-        if (!hasUserInteracted) {
+        if (!hasUserInteracted && !jigsawVoiceEngine.isReady()) {
           setAutoplayBlocked(true);
           setIsSpeaking(false);
         } else {
@@ -553,26 +522,34 @@ export const RecruiterIntroGatekeeper: React.FC<RecruiterIntroGatekeeperProps> =
     speakCurrentLine(transcriptIndexRef.current);
   };
 
-  // Automatic Audio Playback on Mount + Mobile User Interaction Unblock
+  // Automatic Audio Playback on Mount + Fallback Gesture Unblock
   useEffect(() => {
     soundEngine.unmute();
     soundEngine.resumeContext();
     soundEngine.playSawTapeHiss();
-    
-    // Attempt playback on mount (allowed on desktop, handled gracefully on mobile)
+
+    if (jigsawVoiceEngine.isReady()) {
+      setHasUserInteracted(true);
+      setAutoplayBlocked(false);
+    }
+
+    // Start both Moonlight Sonata and Jigsaw Voice immediately on mount
     playMoonlightSonata();
     speakCurrentLine(0);
 
-    // Immediate autoplay unblock: activate on first touch, click, key, mouse move, or scroll
+    // Fallback unblock only needed if audio wasn't already unlocked during intro clicks
     const handleInitialUserGesture = async () => {
       soundEngine.unmute();
       soundEngine.resumeContext();
       await jigsawVoiceEngine.unlock();
-      soundEngine.playSawVoiceBlip();
       setAutoplayBlocked(false);
       setHasUserInteracted(true);
-      playMoonlightSonata();
-      speakCurrentLine(transcriptIndexRef.current);
+      if (!jigsawVoiceEngine.isMoonlightPlaying() && moonlightEnabled) {
+        playMoonlightSonata();
+      }
+      if (!isSpeaking && tapePlayingRef.current) {
+        speakCurrentLine(transcriptIndexRef.current);
+      }
       cleanupGestureListeners();
     };
 
@@ -706,11 +683,9 @@ export const RecruiterIntroGatekeeper: React.FC<RecruiterIntroGatekeeperProps> =
     const nowMuted = soundEngine.toggleMute();
     setAudioMuted(nowMuted);
     jigsawVoiceEngine.setVolume(nowMuted ? 0 : voiceVolume);
+    jigsawVoiceEngine.setMoonlightMuted(nowMuted || !moonlightEnabled);
     if (voiceAudioRef.current) {
       voiceAudioRef.current.muted = nowMuted;
-    }
-    if (moonlightAudioRef.current) {
-      moonlightAudioRef.current.muted = nowMuted;
     }
   };
 
@@ -987,8 +962,8 @@ export const RecruiterIntroGatekeeper: React.FC<RecruiterIntroGatekeeperProps> =
           </div>
         </div>
 
-        {/* Compact Audio Unblock Prompt if Autoplay Blocked */}
-        {(!hasUserInteracted || autoplayBlocked || !musicIsPlaying) && (
+        {/* Compact Audio Unblock Prompt ONLY if browser still blocked autoplay */}
+        {autoplayBlocked && (
           <div
             id="saw-unblock-audio-banner"
             onClick={handleGlobalUnblock}
@@ -996,7 +971,7 @@ export const RecruiterIntroGatekeeper: React.FC<RecruiterIntroGatekeeperProps> =
           >
             <div className="flex items-center gap-3 text-xs font-mono text-white">
               <Radio className="w-4 h-4 text-red-300 animate-pulse shrink-0" />
-              <span>Click to enable Jigsaw audio &amp; Moonlight Sonata.</span>
+              <span>Browser paused audio — tap to resume Jigsaw &amp; Moonlight Sonata.</span>
             </div>
             <button
               type="button"

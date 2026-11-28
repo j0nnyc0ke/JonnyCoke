@@ -135,11 +135,95 @@ body {
   animation: atelierOrbitReverse 24s linear infinite;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .atelier-orbit-slow,
-  .atelier-orbit-reverse {
-    animation: none !important;
+@keyframes atelierFloatGentle {
+  0%, 100% {
+    transform: translate3d(0, 0px, 0);
+  }
+  50% {
+    transform: translate3d(0, -7px, 0);
   }
 }
+
+.atelier-float-gentle {
+  animation: atelierFloatGentle 6s ease-in-out infinite;
+}
+
+@keyframes atelierFadeUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.atelier-fade-up {
+  animation: atelierFadeUp 0.72s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes atelierHeroCurtain {
+  from {
+    opacity: 0;
+    transform: scale(1.035);
+    clip-path: inset(4% 2% 4% 2% round 16px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+    clip-path: inset(0% 0% 0% 0% round 16px);
+  }
+}
+
+.atelier-hero-curtain {
+  animation: atelierHeroCurtain 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes atelierPanelSwap {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.atelier-panel-swap {
+  animation: atelierPanelSwap 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes atelierModalIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.atelier-modal-in {
+  animation: atelierModalIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atelier-orbit-slow,
+  .atelier-orbit-reverse,
+  .atelier-float-gentle,
+  .atelier-fade-up,
+  .atelier-hero-curtain,
+  .atelier-panel-swap,
+  .atelier-modal-in {
+    animation: none !important;
+    transform: none !important;
+    clip-path: none !important;
+    opacity: 1 !important;
+  }
+}
+
 
 

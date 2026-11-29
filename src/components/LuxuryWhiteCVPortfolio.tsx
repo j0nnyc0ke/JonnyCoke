@@ -21,7 +21,6 @@ import {
 } from 'lucide-react';
 import { CREATOR_PROFILE } from '../data/portfolioData';
 import { soundEngine } from '../game/audio';
-import heroAtelierImg from '../assets/images/hero_editorial_atelier_1795821801488.jpg';
 
 interface LuxuryWhiteCVPortfolioProps {
   onRegisterClick: () => void;
@@ -604,12 +603,17 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
     py: 50,
   });
 
-  const [heroLensMode, setHeroLensMode] = useState<'silver' | 'chroma' | 'fibonacci'>('silver');
-  const [heroPointer, setHeroPointer] = useState<{ x: number; y: number; active: boolean }>({
+  const [heroLensMode, setHeroLensMode] = useState<'silver' | 'chroma' | 'fibonacci'>('chroma');
+  const [heroShowcaseIdx, setHeroShowcaseIdx] = useState<number>(0);
+  const [heroAutoRotate, setHeroAutoRotate] = useState<boolean>(true);
+  const [heroPointer, setHeroPointer] = useState<{ x: number; y: number; rx: number; ry: number; active: boolean }>({
     x: 50,
     y: 50,
+    rx: 0,
+    ry: 0,
     active: false,
   });
+  const [inspectedStudyIds, setInspectedStudyIds] = useState<Record<string, boolean>>({});
 
   const [qrCodeUrl, setQrCodeUrl] = useState<string>('');
   const [heroMotionHovered, setHeroMotionHovered] = useState<boolean>(false);
@@ -632,6 +636,16 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
   const [selectedVectorIdx, setSelectedVectorIdx] = useState<number>(0);
   const [scrollProgress, setScrollProgress] = useState<number>(0);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
+
+  // Hero curates 5 flagship examples of Jonathan Coke's real commercial & award-nominated work
+  const HERO_FEATURED_WORKS = [
+    FEATURED_CASE_STUDIES[0], // Dietetics Today AR Magazine
+    FEATURED_CASE_STUDIES[2], // Geoscientist PPA Cover Finalist
+    FEATURED_CASE_STUDIES[1], // Heart Neuro AI Sensory Dating
+    FEATURED_CASE_STUDIES[5], // DeWalt & Stanley 3D Launch Motion
+    FEATURED_CASE_STUDIES[8], // Executive Services & Motorsport Network
+  ];
+  const activeHeroStudy = HERO_FEATURED_WORKS[heroShowcaseIdx] || FEATURED_CASE_STUDIES[0];
 
   useEffect(() => {
     QRCode.toDataURL('https://jonnycoke.com/', {
@@ -678,7 +692,19 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [activeCaseStudy]);
 
+  useEffect(() => {
+    if (!atelierEntered || !heroAutoRotate || heroMotionHovered || activeCaseStudy || reducedMotion) {
+      return;
+    }
+    const timer = window.setInterval(() => {
+      setHeroShowcaseIdx(prev => (prev + 1) % 5);
+    }, 5500);
+    return () => window.clearInterval(timer);
+  }, [atelierEntered, heroAutoRotate, heroMotionHovered, activeCaseStudy, reducedMotion]);
+
   const handleOpenStudy = (study: FeaturedCaseStudy) => {
+    soundEngine.playClick();
+    setInspectedStudyIds(prev => ({ ...prev, [study.id]: true }));
     setActiveCaseStudy(study);
     setActiveSlideIdx(0);
   };
@@ -763,13 +789,21 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
   const handleHeroPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (reducedMotion || e.pointerType !== 'mouse') return;
     const rect = e.currentTarget.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 100;
-    const y = ((e.clientY - rect.top) / Math.max(1, rect.height)) * 100;
-    setHeroPointer({ x, y, active: true });
+    const nx = (e.clientX - rect.left) / Math.max(1, rect.width);
+    const ny = (e.clientY - rect.top) / Math.max(1, rect.height);
+    setHeroPointer({
+      x: nx * 100,
+      y: ny * 100,
+      rx: (0.5 - ny) * 3.5,
+      ry: (nx - 0.5) * 3.5,
+      active: true,
+    });
   };
 
-  const isHeroFullChroma = chromaUnlockedAll || heroLensMode !== 'silver';
-  const showFibonacciOverlay = heroLensMode === 'fibonacci' || heroMotionHovered || chromaUnlockedAll;
+  const isHeroFullChroma = heroLensMode !== 'silver';
+  const showFibonacciOverlay = heroLensMode === 'fibonacci' || heroMotionHovered;
+  const inspectedCount = Object.keys(inspectedStudyIds).length;
+  const totalStudiesCount = FEATURED_CASE_STUDIES.length;
 
   if (!atelierEntered) {
     return (
@@ -789,10 +823,10 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
             muted
             playsInline
             className={`w-full h-full object-cover transition-all duration-1000 ${
-              portalHover ? 'opacity-[0.1] grayscale-0 contrast-105' : 'opacity-[0.045] grayscale contrast-125'
+              portalHover ? 'opacity-[0.12] grayscale-0 contrast-105' : 'opacity-[0.05] grayscale contrast-125'
             }`}
           />
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.68)_0%,rgba(255,255,255,0.96)_68%,#ffffff_100%)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.62)_0%,rgba(255,255,255,0.95)_68%,#ffffff_100%)]" />
         </div>
 
         {/* Cursor-Reactive Studio Sheen */}
@@ -801,7 +835,7 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
             aria-hidden="true"
             className="hidden sm:block absolute inset-0 pointer-events-none transition-opacity duration-500"
             style={{
-              background: `radial-gradient(560px circle at ${portalPointer.px}% ${portalPointer.py}%, rgba(190, 18, 60, 0.055), rgba(2, 132, 199, 0.03) 38%, transparent 72%)`,
+              background: `radial-gradient(560px circle at ${portalPointer.px}% ${portalPointer.py}%, rgba(190, 18, 60, 0.065), rgba(2, 132, 199, 0.035) 38%, transparent 72%)`,
             }}
           />
         )}
@@ -812,10 +846,10 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
           className="pointer-events-none absolute inset-3 sm:inset-6 lg:inset-8 border border-slate-200/80 rounded-2xl"
         />
 
-        {/* Quiet Corner Signatures — Navigation stays hidden until emblem is clicked */}
+        {/* Quiet Corner Signatures — Clean, no London Atelier text; navigation stays closed until clicked */}
         <div className="atelier-fade-up relative z-10 flex items-center justify-between gap-4 px-2 sm:px-4 pt-1 text-[11px] sm:text-xs font-medium tracking-[0.14em] uppercase text-slate-500">
           <span className="text-[#0f172a] font-semibold">Jonathan Coke</span>
-          <span>London Atelier · φ 1.618</span>
+          <span>Design · Motion · AR</span>
         </div>
 
         {/* Center Focal Interactive Sculptural Emblem Button */}
@@ -1087,52 +1121,85 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
           </button>
         </nav>
 
-        {/* SECTION 1A: 4K CINEMATIC INTERACTIVE HERO WITH SHUTTER CURTAIN, OPTICAL APERTURE & STUDIO CONFIGURATOR */}
+        {/* SECTION 1A: INTERACTIVE REAL-WORK EXHIBITION HERO STAGE (GAMING-CALIBER COMMISSION SELECTOR + OPTICAL LENS) */}
         <section
           onMouseEnter={() => setHeroMotionHovered(true)}
           onMouseLeave={() => {
             setHeroMotionHovered(false);
             setHeroPointer(prev => ({ ...prev, active: false }));
           }}
-          className="bg-white pt-4 sm:pt-8 lg:pt-10 pb-8 sm:pb-12 lg:pb-14 w-full"
+          className="bg-white pt-4 sm:pt-7 lg:pt-8 pb-8 sm:pb-12 lg:pb-14 w-full"
         >
-          <div className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12">
+          <div className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 space-y-4">
             <div
               onPointerMove={handleHeroPointerMove}
               onPointerLeave={() => setHeroPointer(prev => ({ ...prev, active: false }))}
-              className="atelier-hero-curtain group/hero relative w-full rounded-xl sm:rounded-2xl overflow-hidden border border-slate-200 bg-slate-900 min-h-[420px] sm:min-h-[480px] lg:min-h-[560px] flex flex-col justify-between shadow-[0_32px_90px_-36px_rgba(15,23,42,0.35)]"
+              style={
+                reducedMotion || !heroPointer.active
+                  ? undefined
+                  : {
+                      transform: `perspective(1800px) rotateX(${heroPointer.rx * 0.45}deg) rotateY(${heroPointer.ry * 0.45}deg)`,
+                      transition: 'transform 260ms cubic-bezier(0.16, 1, 0.3, 1)',
+                    }
+              }
+              className="atelier-hero-curtain group/hero relative w-full rounded-xl sm:rounded-2xl overflow-hidden border border-slate-200 bg-slate-950 min-h-[460px] sm:min-h-[520px] lg:min-h-[580px] flex flex-col justify-between shadow-[0_36px_100px_-34px_rgba(15,23,42,0.42)]"
             >
-              {/* Base 4K Studio Photography Layer */}
-              <img
-                src={heroAtelierImg}
-                alt="Jonathan Coke minimalist London editorial design and art direction atelier"
-                style={
-                  reducedMotion || !heroPointer.active
-                    ? undefined
-                    : {
-                        transform: `scale(1.035) translate3d(${(50 - heroPointer.x) * 0.12}px, ${(50 - heroPointer.y) * 0.12}px, 0)`,
-                      }
-                }
-                className={`absolute inset-0 w-full h-full object-cover object-center transition-all duration-700 ease-out ${
-                  isHeroFullChroma
-                    ? 'grayscale-0 contrast-105 brightness-100'
-                    : 'grayscale contrast-[1.08] brightness-[0.98]'
-                }`}
-                referrerPolicy="no-referrer"
-              />
+              {/* Primary Authentic Work Media Stage (Video for AR/3D reels, High-Res Print/UI Photography for editorial/apps) */}
+              {activeHeroStudy.previewVideoUrl ? (
+                <video
+                  key={`hero-vid-${activeHeroStudy.id}`}
+                  src={activeHeroStudy.previewVideoUrl}
+                  poster={activeHeroStudy.imageUrl}
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  style={
+                    reducedMotion || !heroPointer.active
+                      ? undefined
+                      : {
+                          transform: `scale(1.04) translate3d(${(50 - heroPointer.x) * 0.14}px, ${(50 - heroPointer.y) * 0.14}px, 0)`,
+                        }
+                  }
+                  className={`atelier-panel-swap absolute inset-0 w-full h-full object-cover object-center transition-all duration-700 ease-out ${
+                    isHeroFullChroma
+                      ? 'grayscale-0 contrast-105 brightness-95'
+                      : 'grayscale contrast-[1.1] brightness-[0.95]'
+                  }`}
+                />
+              ) : (
+                <img
+                  key={`hero-img-${activeHeroStudy.id}`}
+                  src={activeHeroStudy.imageUrl}
+                  alt={activeHeroStudy.title}
+                  style={
+                    reducedMotion || !heroPointer.active
+                      ? undefined
+                      : {
+                          transform: `scale(1.04) translate3d(${(50 - heroPointer.x) * 0.14}px, ${(50 - heroPointer.y) * 0.14}px, 0)`,
+                        }
+                  }
+                  className={`atelier-panel-swap absolute inset-0 w-full h-full object-cover object-center transition-all duration-700 ease-out ${
+                    isHeroFullChroma
+                      ? 'grayscale-0 contrast-105 brightness-95'
+                      : 'grayscale contrast-[1.1] brightness-[0.95]'
+                  }`}
+                  referrerPolicy="no-referrer"
+                />
+              )}
 
-              {/* Interactive Optical Colour-Aperture Lens + Hairline Reticle Ring */}
-              {!isHeroFullChroma && !reducedMotion && heroPointer.active && (
+              {/* Interactive Optical Colour-Aperture Lens in Silver Film mode */}
+              {!isHeroFullChroma && !reducedMotion && heroPointer.active && !activeHeroStudy.previewVideoUrl && (
                 <>
                   <img
-                    src={heroAtelierImg}
+                    src={activeHeroStudy.imageUrl}
                     alt=""
                     aria-hidden="true"
                     style={{
-                      transform: `scale(1.035) translate3d(${(50 - heroPointer.x) * 0.12}px, ${(50 - heroPointer.y) * 0.12}px, 0)`,
-                      clipPath: `circle(155px at ${heroPointer.x}% ${heroPointer.y}%)`,
+                      transform: `scale(1.04) translate3d(${(50 - heroPointer.x) * 0.14}px, ${(50 - heroPointer.y) * 0.14}px, 0)`,
+                      clipPath: `circle(165px at ${heroPointer.x}% ${heroPointer.y}%)`,
                     }}
-                    className="hidden md:block absolute inset-0 w-full h-full object-cover object-center pointer-events-none contrast-105 brightness-105 transition-transform duration-300 ease-out"
+                    className="hidden md:block absolute inset-0 w-full h-full object-cover object-center pointer-events-none contrast-110 brightness-105 transition-transform duration-200 ease-out"
                     referrerPolicy="no-referrer"
                   />
                   <div
@@ -1142,9 +1209,20 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
                       top: `${heroPointer.y}%`,
                       transform: 'translate3d(-50%, -50%, 0)',
                     }}
-                    className="hidden md:block absolute w-[310px] h-[310px] rounded-full border border-white/35 pointer-events-none transition-opacity duration-300"
+                    className="hidden md:block absolute w-[330px] h-[330px] rounded-full border border-white/40 pointer-events-none"
                   />
                 </>
+              )}
+
+              {/* Cursor Spotlight Specular Glow */}
+              {!reducedMotion && heroPointer.active && (
+                <div
+                  aria-hidden="true"
+                  style={{
+                    background: `radial-gradient(520px circle at ${heroPointer.x}% ${heroPointer.y}%, rgba(255,255,255,0.12), transparent 65%)`,
+                  }}
+                  className="hidden md:block absolute inset-0 pointer-events-none"
+                />
               )}
 
               {/* Subtle Fibonacci Golden Spiral Architectural Overlay */}
@@ -1153,12 +1231,12 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
                 fill="none"
                 preserveAspectRatio="xMidYMid slice"
                 className={`absolute inset-0 w-full h-full pointer-events-none select-none transition-opacity duration-700 ${
-                  showFibonacciOverlay ? 'opacity-65' : 'opacity-25'
+                  showFibonacciOverlay ? 'opacity-65' : 'opacity-20'
                 }`}
                 aria-hidden="true"
               >
-                <line x1="803" y1="0" x2="803" y2="600" stroke="#ffffff" strokeOpacity="0.4" strokeWidth="1" />
-                <line x1="803" y1="371" x2="1300" y2="371" stroke="#ffffff" strokeOpacity="0.4" strokeWidth="1" />
+                <line x1="803" y1="0" x2="803" y2="600" stroke="#ffffff" strokeOpacity="0.35" strokeWidth="1" />
+                <line x1="803" y1="371" x2="1300" y2="371" stroke="#ffffff" strokeOpacity="0.35" strokeWidth="1" />
                 <circle
                   cx="803"
                   cy="371"
@@ -1171,44 +1249,48 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
                 <path
                   d="M 803 600 A 600 600 0 0 1 203 0 M 803 0 A 371 371 0 0 1 1174 371 A 229 229 0 0 1 945 600 A 142 142 0 0 1 803 458"
                   stroke={showFibonacciOverlay ? '#fb7185' : '#ffffff'}
-                  strokeOpacity={heroLensMode === 'fibonacci' ? '0.85' : '0.42'}
+                  strokeOpacity={heroLensMode === 'fibonacci' ? '0.85' : '0.35'}
                   strokeWidth={heroLensMode === 'fibonacci' ? '1.75' : '1.25'}
                 />
               </svg>
 
-              {/* Measured Scrim for WCAG AA/AAA Contrast Across All Luminance Frames */}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/88 via-black/45 to-black/30 pointer-events-none" />
-              <div className="hidden sm:block absolute inset-0 bg-gradient-to-r from-black/65 via-black/20 to-transparent pointer-events-none" />
+              {/* High-Contrast Measured Gradient Scrim across real artwork */}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/94 via-black/60 to-black/35 pointer-events-none" />
+              <div className="hidden sm:block absolute inset-0 bg-gradient-to-r from-black/82 via-black/40 to-black/15 pointer-events-none" />
 
-              {/* Top Editorial Bar + Interactive Studio Finish Dial (Mercedes / Tesla / Apple Configurator Feel) */}
+              {/* Top Exhibition Telemetry & Interactive Studio Lens Configurator (London Atelier removed) */}
               <div
-                style={{ animationDelay: '110ms' }}
-                className="atelier-fade-up relative z-10 p-4 sm:px-8 sm:pt-7 lg:px-12 lg:pt-8 flex flex-wrap items-center justify-between gap-3 text-[11px] sm:text-xs text-white/90"
+                style={{ animationDelay: '100ms' }}
+                className="atelier-fade-up relative z-10 p-4 sm:px-8 sm:pt-7 lg:px-10 lg:pt-8 flex flex-wrap items-center justify-between gap-3 text-[11px] sm:text-xs text-white/90"
               >
-                <span className="font-medium tracking-[0.1em] sm:tracking-[0.16em] uppercase">
-                  London Atelier · Senior Design
-                </span>
+                <div className="flex items-center gap-3 font-medium tracking-wide">
+                  <span className="font-mono tabular-nums text-white font-bold">
+                    0{heroShowcaseIdx + 1} / 0{HERO_FEATURED_WORKS.length}
+                  </span>
+                  <span className="text-white/40" aria-hidden="true">·</span>
+                  <span className="text-slate-200 truncate max-w-[200px] sm:max-w-xs">
+                    {activeHeroStudy.organisation}
+                  </span>
+                </div>
 
                 <div
                   role="group"
                   aria-label="Studio optical finish"
-                  className="inline-flex items-center gap-1 p-1 rounded-xl bg-black/45 backdrop-blur-md border border-white/20 max-w-full overflow-x-auto"
+                  className="inline-flex items-center gap-1 p-1 rounded-xl bg-black/50 backdrop-blur-md border border-white/20 max-w-full overflow-x-auto"
                 >
                   {[
-                    { id: 'silver', label: 'Silver Film' },
-                    { id: 'chroma', label: 'Studio Chroma' },
+                    { id: 'chroma', label: 'Studio Colour' },
+                    { id: 'silver', label: 'Silver Lens' },
                     { id: 'fibonacci', label: 'Golden Ratio φ' },
                   ].map(mode => {
-                    const active =
-                      (chromaUnlockedAll && mode.id === 'chroma') ||
-                      (!chromaUnlockedAll && heroLensMode === mode.id);
+                    const active = heroLensMode === mode.id;
                     return (
                       <button
                         key={mode.id}
                         type="button"
                         onClick={() => {
+                          soundEngine.playClick();
                           setHeroLensMode(mode.id as typeof heroLensMode);
-                          setChromaUnlockedAll(mode.id !== 'silver');
                         }}
                         className={`px-2.5 sm:px-3 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap shrink-0 transition-all duration-200 active:scale-[0.97] cursor-pointer ${
                           active
@@ -1223,55 +1305,140 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
                 </div>
               </div>
 
-              {/* Bottom Typographic Focal Anchor inside 4K Hero */}
-              <div className="relative z-10 p-5 sm:p-8 lg:p-12 pt-16 sm:pt-20 flex flex-col lg:flex-row lg:items-end justify-between gap-6 sm:gap-8">
-                <div className="max-w-3xl space-y-3 sm:space-y-4 min-w-0">
-                  <p
-                    style={{ animationDelay: '180ms' }}
-                    className="atelier-fade-up text-xs sm:text-sm font-medium text-slate-200 tracking-wide"
-                  >
-                    2x PPA Awards Finalist · Commonwealth · TfL · Heart Neuro
-                  </p>
-                  <h1
-                    style={{ textWrap: 'balance', animationDelay: '250ms' }}
-                    className="atelier-fade-up text-[1.85rem] sm:text-5xl lg:text-[4rem] font-extrabold tracking-[-0.03em] text-white leading-[1.06]"
-                  >
-                    Visual Systems,{' '}
-                    <span className="font-editorial italic font-semibold text-slate-200">
-                      Spatial Craft
-                    </span>{' '}
-                    &amp; Accessible Design.
-                  </h1>
-                  <p
-                    style={{ animationDelay: '320ms' }}
-                    className="atelier-fade-up text-xs sm:text-base text-slate-200/95 leading-relaxed max-w-2xl font-normal"
-                  >
-                    Twenty-five years of editorial art direction, WCAG-engineered digital publishing, 3D motion,
-                    and the UK membership sector’s first Augmented Reality magazine.
-                  </p>
+              {/* Center / Bottom Interactive Showcase Split: Active Work Focal Copy + Interactive 3D Fanned Work Deck */}
+              <div className="relative z-10 p-5 sm:p-8 lg:p-10 pt-10 sm:pt-14 space-y-6">
+                <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 lg:gap-10">
+                  <div key={`copy-${activeHeroStudy.id}`} className="atelier-panel-swap max-w-2xl space-y-3 sm:space-y-4 min-w-0">
+                    <p className="text-xs sm:text-sm font-medium text-rose-300 tracking-wide">
+                      {activeHeroStudy.discipline}
+                      {activeHeroStudy.awardNote ? ` · ${activeHeroStudy.awardNote}` : ''}
+                    </p>
+                    <h1
+                      style={{ textWrap: 'balance' }}
+                      className="text-[1.8rem] sm:text-4xl lg:text-[3.25rem] font-extrabold tracking-[-0.03em] text-white leading-[1.07]"
+                    >
+                      {activeHeroStudy.title}
+                    </h1>
+                    <p className="text-xs sm:text-base text-slate-200/95 leading-relaxed max-w-xl font-normal">
+                      {activeHeroStudy.summary}
+                    </p>
+
+                    {/* Action Triggers */}
+                    <div className="pt-1 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3">
+                      <button
+                        type="button"
+                        onClick={() => handleOpenStudy(activeHeroStudy)}
+                        className="group/cta w-full sm:w-auto px-5 sm:px-6 py-3 rounded-xl bg-white hover:bg-[#be123c] text-[#0f172a] hover:text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-all duration-200 active:scale-[0.98] cursor-pointer whitespace-nowrap shadow-lg"
+                      >
+                        {activeHeroStudy.videoUrl ? (
+                          <Play className="w-3.5 h-3.5 fill-current" />
+                        ) : (
+                          <Eye className="w-4 h-4" />
+                        )}
+                        <span>Inspect This Work</span>
+                        <ArrowUpRight className="w-4 h-4 transition-transform duration-200 group-hover/cta:translate-x-0.5 group-hover/cta:-translate-y-0.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => scrollToSection('cv-selected-works')}
+                        className="w-full sm:w-auto px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-white text-xs sm:text-sm font-medium inline-flex items-center justify-center gap-2 backdrop-blur-md transition-all duration-200 active:scale-[0.98] cursor-pointer whitespace-nowrap"
+                      >
+                        <span>Explore All 9 Commissions</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Interactive Real-Work Floating Framing Card on Desktop (Tactile Gaming-Style Preview Deck) */}
+                  <div className="hidden lg:flex items-center justify-end shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => handleOpenStudy(activeHeroStudy)}
+                      className="group/deck relative w-[300px] h-[200px] rounded-2xl border border-white/25 bg-black/55 backdrop-blur-md p-2.5 shadow-2xl cursor-pointer transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1.5 hover:border-rose-400/70 focus-visible:outline-2 focus-visible:outline-white text-left"
+                    >
+                      <div className="relative w-full h-full rounded-xl overflow-hidden bg-slate-900">
+                        <img
+                          src={activeHeroStudy.imageUrl}
+                          alt={activeHeroStudy.title}
+                          className="w-full h-full object-cover transition-transform duration-700 group-hover/deck:scale-105"
+                          referrerPolicy="no-referrer"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
+                        <div className="absolute bottom-2.5 left-3 right-3 flex items-center justify-between text-white">
+                          <span className="text-[11px] font-semibold truncate pr-2">
+                            {activeHeroStudy.gallerySlides.length} Plates · Click to Open
+                          </span>
+                          <span className="w-7 h-7 rounded-full bg-white text-[#0f172a] flex items-center justify-center shrink-0 transition-transform duration-200 group-hover/deck:scale-110">
+                            <ArrowUpRight className="w-3.5 h-3.5" />
+                          </span>
+                        </div>
+                      </div>
+                    </button>
+                  </div>
                 </div>
 
-                {/* Single Primary Focal CTA + Secondary Exhibition Action */}
-                <div
-                  style={{ animationDelay: '380ms' }}
-                  className="atelier-fade-up flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3 shrink-0 w-full sm:w-auto"
-                >
-                  <button
-                    type="button"
-                    onClick={() => scrollToSection('cv-selected-works')}
-                    className="group/cta w-full sm:w-auto px-5 sm:px-6 py-3 sm:py-3.5 rounded-xl bg-white hover:bg-[#be123c] text-[#0f172a] hover:text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-all duration-200 active:scale-[0.98] cursor-pointer whitespace-nowrap"
-                  >
-                    <span>Explore Selected Work</span>
-                    <ArrowUpRight className="w-4 h-4 transition-transform duration-200 group-hover/cta:translate-x-0.5 group-hover/cta:-translate-y-0.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleOpenStudy(FEATURED_CASE_STUDIES[0])}
-                    className="w-full sm:w-auto px-5 py-3 sm:py-3.5 rounded-xl bg-black/50 hover:bg-black/75 border border-white/30 text-white text-xs sm:text-sm font-medium inline-flex items-center justify-center gap-2 backdrop-blur-md transition-all duration-200 active:scale-[0.98] cursor-pointer whitespace-nowrap"
-                  >
-                    <Play className="w-3.5 h-3.5 fill-current" />
-                    <span>AR Showreel</span>
-                  </button>
+                {/* AAA Gaming-Style Interactive Work Selector Deck inside Hero Bottom */}
+                <div className="pt-4 border-t border-white/15">
+                  <div className="flex items-center justify-between gap-2 mb-2.5 text-[11px] text-white/75">
+                    <span className="font-semibold tracking-[0.12em] uppercase">
+                      Interactive Commission Deck · Click Any Work to Load Stage
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        soundEngine.playClick();
+                        setHeroAutoRotate(prev => !prev);
+                      }}
+                      className="text-white/80 hover:text-white font-medium transition-colors cursor-pointer whitespace-nowrap"
+                    >
+                      {heroAutoRotate ? 'Auto-Cycle: On' : 'Auto-Cycle: Paused'}
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                    {HERO_FEATURED_WORKS.map((work, idx) => {
+                      const isCurrent = idx === heroShowcaseIdx;
+                      return (
+                        <button
+                          key={work.id}
+                          type="button"
+                          onClick={() => {
+                            soundEngine.playClick();
+                            setHeroShowcaseIdx(idx);
+                            setHeroAutoRotate(false);
+                          }}
+                          className={`group/thumb relative rounded-xl overflow-hidden border text-left transition-all duration-300 active:scale-[0.97] cursor-pointer min-w-0 ${
+                            isCurrent
+                              ? 'border-white bg-white/15 shadow-lg -translate-y-0.5'
+                              : 'border-white/20 bg-black/45 hover:bg-black/65 hover:border-white/50 hover:-translate-y-0.5'
+                          }`}
+                        >
+                          <div className="flex items-center gap-2.5 p-2 min-w-0">
+                            <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-lg overflow-hidden bg-slate-800 shrink-0 border border-white/15">
+                              <img
+                                src={work.imageUrl}
+                                alt={work.title}
+                                className={`w-full h-full object-cover transition-all duration-500 ${
+                                  isCurrent ? 'grayscale-0 scale-105' : 'grayscale group-hover/thumb:grayscale-0'
+                                }`}
+                                referrerPolicy="no-referrer"
+                              />
+                            </div>
+                            <div className="min-w-0 flex-1">
+                              <div className="text-[10px] font-mono text-rose-300 tabular-nums">
+                                0{idx + 1}
+                              </div>
+                              <div className="text-xs font-semibold text-white truncate">
+                                {work.title.split('—')[0].trim()}
+                              </div>
+                              <div className="text-[10px] text-slate-300 truncate">
+                                {work.discipline}
+                              </div>
+                            </div>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
             </div>
@@ -1427,7 +1594,10 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
                     <div className="flex items-center gap-1 p-1 rounded-lg bg-white border border-slate-200">
                       <button
                         type="button"
-                        onClick={() => setHeroStageTab('motion')}
+                        onClick={() => {
+                          soundEngine.playClick();
+                          setHeroStageTab('motion');
+                        }}
                         className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                           heroStageTab === 'motion'
                             ? 'bg-[#0f172a] text-white'
@@ -1438,7 +1608,10 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
                       </button>
                       <button
                         type="button"
-                        onClick={() => setHeroStageTab('qr')}
+                        onClick={() => {
+                          soundEngine.playClick();
+                          setHeroStageTab('qr');
+                        }}
                         className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap inline-flex items-center gap-1 ${
                           heroStageTab === 'qr'
                             ? 'bg-[#0f172a] text-white'
@@ -1583,6 +1756,26 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
                   Presented in archival monochrome slate; hover or click any panel to illuminate full studio colour
                   and inspect spreads, AR films, and commercial deliverables.
                 </p>
+
+                {/* Crisp Unboxed Portfolio Discovery Meter */}
+                <div className="pt-2 max-w-sm space-y-1.5">
+                  <div className="flex items-center justify-between text-[11px] font-semibold tracking-wide text-slate-500 tabular-nums">
+                    <span>
+                      {inspectedCount === totalStudiesCount
+                        ? 'Full Exhibition Unlocked ✓'
+                        : 'Exhibition Discovery'}
+                    </span>
+                    <span className={inspectedCount > 0 ? 'text-[#be123c]' : 'text-slate-400'}>
+                      {inspectedCount} / {totalStudiesCount} Explored
+                    </span>
+                  </div>
+                  <div className="h-[2px] w-full bg-slate-200 overflow-hidden">
+                    <div
+                      className="h-full origin-left bg-[#be123c] transition-transform duration-500 ease-out"
+                      style={{ transform: `scaleX(${Math.max(0.04, inspectedCount / totalStudiesCount)})` }}
+                    />
+                  </div>
+                </div>
               </div>
 
               {/* Filter Tabs + Monochrome/Chroma Toggle */}
@@ -1598,7 +1791,10 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
                     <button
                       key={tab.id}
                       type="button"
-                      onClick={() => setActiveWorkFilter(tab.id as typeof activeWorkFilter)}
+                      onClick={() => {
+                        soundEngine.playClick();
+                        setActiveWorkFilter(tab.id as typeof activeWorkFilter);
+                      }}
                       className={`px-3 sm:px-3.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
                         activeWorkFilter === tab.id
                           ? 'bg-white text-[#0f172a] shadow-xs'
@@ -1612,7 +1808,10 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
 
                 <button
                   type="button"
-                  onClick={() => setChromaUnlockedAll(prev => !prev)}
+                  onClick={() => {
+                    soundEngine.playClick();
+                    setChromaUnlockedAll(prev => !prev);
+                  }}
                   className={`px-3.5 py-2.5 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
                     chromaUnlockedAll
                       ? 'bg-[#be123c] border-[#be123c] text-white'
@@ -1631,6 +1830,8 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
             {filteredStudies.map((study, idx) => {
               const spanClass = getFibonacciGridClass(study, idx);
               const isLeadOrWide = study.fibonacciSpan === 'lead' || study.fibonacciSpan === 'wide';
+              const isInspected = !!inspectedStudyIds[study.id];
+              const isIlluminated = chromaUnlockedAll || isInspected;
 
               return (
                 <RevealBlock
@@ -1650,7 +1851,7 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
                       }
                     }}
                     className={`group h-full rounded-2xl border border-slate-200 transition-all duration-500 ease-out overflow-hidden flex flex-col cursor-pointer hover:-translate-y-1.5 active:scale-[0.992] focus-visible:outline-2 focus-visible:outline-[#0284c7] ${
-                      chromaUnlockedAll
+                      isIlluminated
                         ? 'bg-white hover:border-[#be123c]/40 hover:shadow-[0_28px_70px_-24px_rgba(15,23,42,0.16)]'
                         : 'bg-[#F5F6F8] hover:bg-white hover:border-slate-300 hover:shadow-[0_28px_70px_-24px_rgba(15,23,42,0.16)]'
                     }`}
@@ -1670,7 +1871,7 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
                           muted
                           playsInline
                           className={`w-full h-full object-cover transition-all duration-700 ease-out group-hover:scale-[1.04] ${
-                            chromaUnlockedAll
+                            isIlluminated
                               ? 'grayscale-0 contrast-100'
                               : 'grayscale contrast-[1.08] group-hover:grayscale-0 group-hover:contrast-100 group-focus-visible:grayscale-0'
                           }`}
@@ -1687,7 +1888,7 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
                           loading="lazy"
                           onError={() => setFailedImages(prev => ({ ...prev, [study.id]: true }))}
                           className={`w-full h-full object-cover transition-all duration-700 ease-out group-hover:scale-[1.04] ${
-                            chromaUnlockedAll
+                            isIlluminated
                               ? 'grayscale-0 contrast-100'
                               : 'grayscale contrast-[1.08] group-hover:grayscale-0 group-hover:contrast-100 group-focus-visible:grayscale-0'
                           }`}
@@ -1702,6 +1903,7 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
                       <div className="absolute top-4 left-5 right-5 flex items-center justify-between text-xs text-white/90">
                         <span className="font-mono font-semibold tabular-nums tracking-wider">
                           {study.indexNum} · {study.timeframe}
+                          {isInspected ? ' · Inspected ✓' : ''}
                         </span>
                         <span className="font-medium text-white/80">
                           {study.gallerySlides.length > 1
@@ -1738,7 +1940,7 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
                       <div className="space-y-2.5">
                         <div
                           className={`text-xs font-semibold transition-colors duration-500 ${
-                            chromaUnlockedAll
+                            isIlluminated
                               ? 'text-[#0284c7]'
                               : 'text-slate-600 group-hover:text-[#0284c7]'
                           }`}
@@ -1764,12 +1966,12 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
                           <span className="truncate">{study.tagsLine}</span>
                           <span
                             className={`font-semibold whitespace-nowrap shrink-0 transition-all duration-300 ${
-                              chromaUnlockedAll
+                              isIlluminated
                                 ? 'text-[#be123c]'
                                 : 'text-slate-700 group-hover:text-[#be123c] group-hover:translate-x-0.5'
                             }`}
                           >
-                            Inspect Monograph →
+                            {isInspected ? 'Revisit Work →' : 'Inspect Monograph →'}
                           </span>
                         </div>
                       </div>
@@ -1885,7 +2087,10 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
                         <button
                           key={vec.title}
                           type="button"
-                          onClick={() => setSelectedVectorIdx(i)}
+                          onClick={() => {
+                            soundEngine.playClick();
+                            setSelectedVectorIdx(i);
+                          }}
                           className={`text-left p-4 rounded-xl border transition-all duration-200 active:scale-[0.98] cursor-pointer ${
                             isSelected
                               ? 'bg-white border-[#be123c] shadow-sm -translate-y-0.5'
@@ -2008,32 +2213,35 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
                     { id: 'global_civic', label: 'Global & Civic' },
                     { id: 'editorial_brand', label: 'Editorial & Brand' },
                   ].map(tab => (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      onClick={() => setActiveRoleFilter(tab.id as typeof activeRoleFilter)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
-                        activeRoleFilter === tab.id
-                          ? 'bg-white text-[#0f172a] shadow-xs'
-                          : 'text-slate-600 hover:text-[#0f172a]'
-                      }`}
-                    >
-                      {tab.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="divide-y divide-slate-200 border-t border-b border-slate-200">
-                {filteredRoles.map(role => {
-                  const isOpen = !!expandedRoles[role.id];
-                  return (
-                    <div key={role.id} className="py-5 sm:py-6 transition-colors">
                       <button
                         type="button"
-                        onClick={() =>
-                          setExpandedRoles(prev => ({ ...prev, [role.id]: !prev[role.id] }))
-                        }
+                        onClick={() => {
+                          soundEngine.playClick();
+                          setActiveRoleFilter(tab.id as typeof activeRoleFilter);
+                        }}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                          activeRoleFilter === tab.id
+                            ? 'bg-white text-[#0f172a] shadow-xs'
+                            : 'text-slate-600 hover:text-[#0f172a]'
+                        }`}
+                      >
+                        {tab.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="divide-y divide-slate-200 border-t border-b border-slate-200">
+                  {filteredRoles.map(role => {
+                    const isOpen = !!expandedRoles[role.id];
+                    return (
+                      <div key={role.id} className="py-5 sm:py-6 transition-colors">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            soundEngine.playClick();
+                            setExpandedRoles(prev => ({ ...prev, [role.id]: !prev[role.id] }));
+                          }}
                         className="w-full text-left flex flex-col sm:flex-row sm:items-center justify-between gap-2 cursor-pointer group"
                       >
                         <div>
@@ -2270,7 +2478,10 @@ export const LuxuryWhiteCVPortfolio: React.FC<LuxuryWhiteCVPortfolioProps> = ({
                           <button
                             key={s.label}
                             type="button"
-                            onClick={() => setActiveSlideIdx(idx)}
+                            onClick={() => {
+                              soundEngine.playClick();
+                              setActiveSlideIdx(idx);
+                            }}
                             className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
                               activeSlideIdx === idx
                                 ? 'bg-[#0f172a] text-white border-[#0f172a]'

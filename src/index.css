@@ -65,6 +65,10 @@ body {
   font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
+.font-architectural-display {
+  font-family: 'Syne', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
 @keyframes cvMarqueeScroll {
   0% {
     transform: translate3d(0, 0, 0);
